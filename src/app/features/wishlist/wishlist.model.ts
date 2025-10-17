@@ -3,13 +3,13 @@
  * Representa la lista completa de deseos de un usuario
  */
 
-import { WishlistItem } from './wishlist-item.model';
+import { WishlistItem } from './domain/models/wishlist-item.model';
 
 export interface Wishlist {
   readonly id: string;
   readonly userId: string;
   readonly items: readonly WishlistItem[];
-  
+
   // Estadísticas
   readonly stats: {
     readonly totalItems: number;
@@ -18,7 +18,7 @@ export interface Wishlist {
     readonly totalSavings: number; // Ahorros por bajas de precio
     readonly averagePriceChange: number; // % promedio de cambio
   };
-  
+
   // Configuración de la wishlist
   readonly settings: {
     readonly isPublic: boolean;
@@ -26,7 +26,7 @@ export interface Wishlist {
     readonly notificationsEnabled: boolean;
     readonly emailNotifications: boolean;
   };
-  
+
   // Metadata
   readonly createdAt: Date;
   readonly updatedAt: Date;

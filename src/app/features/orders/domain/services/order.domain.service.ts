@@ -3,18 +3,28 @@
  * Contiene la lógica de negocio pura de Orders
  */
 
-import { Order, OrderStatus, OrderEvent, OrderEventType } from '../../checkout/domain/order.model';
+import { Order, OrderStatus, OrderEvent, OrderEventType } from '../../domain/models/order.model';
 import {
   OrderCancellation,
   OrderReturn,
+  ProductCondition,
   CancellationReason,
   ReturnReason,
   OrderCarrier,
   ShippingStatus,
-  ProductCondition,
-  RefundMethod,
-  ORDER_BUSINESS_RULES
-} from './order-extensions.model';
+
+} from '../models/order-extensions.model';
+
+// Define business rules constants
+const ORDER_BUSINESS_RULES = {
+  CANCELLABLE_STATUSES: [OrderStatus.PENDING_PAYMENT, OrderStatus.PAID, OrderStatus.PROCESSING],
+  RETURNABLE_STATUSES: [OrderStatus.DELIVERED],
+  CANCELLATION_WINDOW_HOURS: 24,
+  RETURN_WINDOW_DAYS: 30,
+  RESTOCK_FEE_PERCENTAGE: 0.15,
+  FREE_RETURN_SHIPPING_THRESHOLD: 1000,
+  REFUND_PROCESSING_DAYS: 5
+};
 
 export class OrderDomainService {
   // ========== ORDER STATUS VALIDATION ==========
@@ -137,7 +147,7 @@ export class OrderDomainService {
   } {
     // Calcular total de items devueltos
     let itemsTotal = 0;
-    
+
     returnedItems.forEach(returnItem => {
       const orderItem = order.items.find(i => i.id === returnItem.orderItemId);
       if (orderItem) {
@@ -160,7 +170,7 @@ export class OrderDomainService {
       ReturnReason.NOT_AS_DESCRIBED,
       ReturnReason.DAMAGED_IN_SHIPPING
     ];
-    
+
     if (refundableReasons.includes(reason)) {
       shippingRefund = order.totals.shippingCost;
     }
@@ -225,37 +235,37 @@ export class OrderDomainService {
     switch (type) {
       case OrderEventType.CREATED:
         return 'Orden creada exitosamente';
-      
+
       case OrderEventType.PAYMENT_RECEIVED:
         return 'Pago recibido y confirmado';
-      
+
       case OrderEventType.PAYMENT_FAILED:
-        return `Pago fallido: ${metadata?.reason || 'Error desconocido'}`;
-      
+        return `Pago fallido: ${metadata?.['reason'] || 'Error desconocido'}`;
+
       case OrderEventType.PROCESSING:
         return 'Orden en preparación';
-      
+
       case OrderEventType.SHIPPED:
-        return `Orden enviada con ${metadata?.carrier || 'transportista'}. Tracking: ${metadata?.trackingNumber || 'N/A'}`;
-      
+        return `Orden enviada con ${metadata?.['carrier'] || 'transportista'}. Tracking: ${metadata?.['trackingNumber'] || 'N/A'}`;
+
       case OrderEventType.IN_TRANSIT:
-        return `En tránsito ${metadata?.location ? `- ${metadata.location}` : ''}`;
-      
+        return `En tránsito ${metadata?.['location'] ? `- ${metadata['location']}` : ''}`;
+
       case OrderEventType.OUT_FOR_DELIVERY:
         return 'En ruta de entrega';
-      
+
       case OrderEventType.DELIVERED:
         return 'Orden entregada exitosamente';
-      
+
       case OrderEventType.CANCELLED:
-        return `Orden cancelada: ${metadata?.reason || 'Sin especificar'}`;
-      
+        return `Orden cancelada: ${metadata?.['reason'] || 'Sin especificar'}`;
+
       case OrderEventType.REFUNDED:
-        return `Reembolso procesado: $${metadata?.amount || 0} MXN`;
-      
+        return `Reembolso procesado: $${metadata?.['amount'] || 0} MXN`;
+
       case OrderEventType.NOTE_ADDED:
-        return metadata?.note || 'Nota agregada';
-      
+        return metadata?.['note'] || 'Nota agregada';
+
       default:
         return 'Evento registrado';
     }
@@ -271,19 +281,19 @@ export class OrderDomainService {
       case ShippingStatus.LABEL_CREATED:
       case ShippingStatus.PICKED_UP:
         return OrderStatus.SHIPPED;
-      
+
       case ShippingStatus.IN_TRANSIT:
         return OrderStatus.IN_TRANSIT;
-      
+
       case ShippingStatus.OUT_FOR_DELIVERY:
         return OrderStatus.OUT_FOR_DELIVERY;
-      
+
       case ShippingStatus.DELIVERED:
         return OrderStatus.DELIVERED;
-      
+
       case ShippingStatus.RETURNED_TO_SENDER:
         return OrderStatus.CANCELLED;
-      
+
       default:
         return OrderStatus.PROCESSING;
     }
@@ -297,11 +307,12 @@ export class OrderDomainService {
       [OrderCarrier.DHL]: `https://www.dhl.com/mx-es/home/rastreo.html?tracking-id=${trackingNumber}`,
       [OrderCarrier.FEDEX]: `https://www.fedex.com/fedextrack/?trknbr=${trackingNumber}`,
       [OrderCarrier.ESTAFETA]: `https://www.estafeta.com/Rastreo/?wayBill=${trackingNumber}`,
-      [OrderCarrier.REDPACK]: `https://www.redpack.com.mx/es/rastreo/?guias=${trackingNumber}`,
+      [OrderCarrier.REPACK]: `https://www.redpack.com.mx/es/rastreo/?guias=${trackingNumber}`,
       [OrderCarrier.UPS]: `https://www.ups.com/track?tracknum=${trackingNumber}`,
       [OrderCarrier.PAQUETEXPRESS]: `https://www.paquetexpress.com.mx/rastreo/${trackingNumber}`,
       [OrderCarrier.MENSAJERIA_LOCAL]: '#',
-      [OrderCarrier.OTHER]: '#'
+      [OrderCarrier.OTHER]: '#',
+      [OrderCarrier.USPS]: ''
     };
 
     return urls[carrier];

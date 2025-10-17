@@ -142,12 +142,12 @@ export class FirebaseCatalogAdapter {
 
       // Búsqueda por texto (client-side)
       if (filter.searchQuery) {
-        const query = filter.searchQuery.toLowerCase();
+        const searchText = filter.searchQuery.toLowerCase();
         filtered = filtered.filter(
           p =>
-            p.name.toLowerCase().includes(query) ||
-            p.description.toLowerCase().includes(query) ||
-            p.brand.toLowerCase().includes(query)
+            p.name.toLowerCase().includes(searchText) ||
+            p.description.toLowerCase().includes(searchText) ||
+            p.brand.toLowerCase().includes(searchText)
         );
       }
 
@@ -223,6 +223,9 @@ export class FirebaseCatalogAdapter {
     try {
       // Firestore no tiene búsqueda full-text nativa
       // Esto es una implementación simple. Para producción, usar Algolia o Elastic
+
+      const searchTerm = searchQuery.toLowerCase();
+
       const q = query(
         this.productsCollection,
         where('isActive', '==', true),
@@ -234,13 +237,13 @@ export class FirebaseCatalogAdapter {
       const products = snapshot.docs.map(doc => this.mapDocToProduct(doc));
 
       // Filtrar por texto (client-side)
-      const query = searchQuery.toLowerCase();
+
       return products
         .filter(
           p =>
-            p.name.toLowerCase().includes(query) ||
-            p.description.toLowerCase().includes(query) ||
-            p.brand.toLowerCase().includes(query)
+            p.name.toLowerCase().includes(searchTerm) ||
+            p.description.toLowerCase().includes(searchTerm) ||
+            p.brand.toLowerCase().includes(searchTerm)
         )
         .slice(0, searchLimit);
     } catch (error) {

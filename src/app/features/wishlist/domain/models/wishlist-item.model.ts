@@ -7,7 +7,7 @@ export interface WishlistItem {
   readonly id: string;
   readonly productId: string;
   readonly variantId?: string;
-  
+
   // Snapshot del producto (para evitar inconsistencias)
   readonly productSnapshot: {
     readonly name: string;
@@ -15,7 +15,7 @@ export interface WishlistItem {
     readonly mainImage: string;
     readonly slug: string;
   };
-  
+
   // Snapshot de la variante (si aplica)
   readonly variantSnapshot?: {
     readonly sku: string;
@@ -25,22 +25,22 @@ export interface WishlistItem {
     readonly compareAtPrice?: number;
     readonly image?: string;
   };
-  
+
   // Información actual del producto (para alertas)
   readonly currentPrice: number;
   readonly originalPrice: number; // Precio cuando se agregó
   readonly priceChange: number; // Diferencia de precio
   readonly hasPriceDropped: boolean;
-  
+
   readonly isAvailable: boolean;
   readonly isInStock: boolean;
   readonly stockQuantity: number;
-  
+
   // Alertas y notificaciones
   readonly priceAlertEnabled: boolean;
   readonly priceAlertThreshold?: number; // % de descuento para alertar
   readonly stockAlertEnabled: boolean;
-  
+
   // Metadata
   readonly addedAt: Date;
   readonly updatedAt: Date;
@@ -83,4 +83,10 @@ export interface UpdateWishlistItemDto {
   priceAlertEnabled?: boolean;
   priceAlertThreshold?: number;
   stockAlertEnabled?: boolean;
+}
+
+export enum WishlistPriority {
+  HIGH = 'HIGH',
+  MEDIUM = 'MEDIUM',
+  LOW = 'LOW'
 }

@@ -214,16 +214,16 @@ export class CheckoutDomainService {
   private static getShippingZone(state: string): { name: string; baseCost: number; estimatedDays: number } {
     const zones = MEXICO_SHIPPING_CONFIG.ZONES;
 
-    if (zones.CENTRAL.states.includes(state)) {
+    if (zones.CENTRAL.states.includes(state as any)) {
       return { name: 'CENTRAL', ...zones.CENTRAL };
     }
-    if (zones.NORTH.states.includes(state)) {
+    if (zones.NORTH.states.includes(state as any)) {
       return { name: 'NORTH', ...zones.NORTH };
     }
-    if (zones.SOUTH.states.includes(state)) {
+    if (zones.SOUTH.states.includes(state as any)) {
       return { name: 'SOUTH', ...zones.SOUTH };
     }
-    if (zones.WEST.states.includes(state)) {
+    if (zones.WEST.states.includes(state as any)) {
       return { name: 'WEST', ...zones.WEST };
     }
 
@@ -274,9 +274,11 @@ export class CheckoutDomainService {
     const hasValidCart = session.orderSummary.itemsCount > 0;
     if (!hasValidCart) {
       errors.push({
+        name: 'CheckoutError',
         code: CheckoutErrorCode.EMPTY_CART,
         message: 'El carrito está vacío',
-        step: CheckoutStep.SHIPPING
+        step: CheckoutStep.SHIPPING,
+
       });
     }
 
@@ -286,7 +288,8 @@ export class CheckoutDomainService {
       errors.push({
         code: CheckoutErrorCode.INVALID_ADDRESS,
         message: 'Debes seleccionar una dirección de envío',
-        step: CheckoutStep.SHIPPING
+        step: CheckoutStep.SHIPPING,
+        name: 'CheckoutError',
       });
     }
 
@@ -296,7 +299,8 @@ export class CheckoutDomainService {
       errors.push({
         code: CheckoutErrorCode.INVALID_SHIPPING,
         message: 'Debes seleccionar un método de envío',
-        step: CheckoutStep.SHIPPING
+        step: CheckoutStep.SHIPPING,
+        name: 'CheckoutError',
       });
     }
 
@@ -306,7 +310,8 @@ export class CheckoutDomainService {
       errors.push({
         code: CheckoutErrorCode.INVALID_PAYMENT,
         message: 'Debes seleccionar un método de pago',
-        step: CheckoutStep.PAYMENT
+        step: CheckoutStep.PAYMENT,
+        name: 'CheckoutError'
       });
     }
 

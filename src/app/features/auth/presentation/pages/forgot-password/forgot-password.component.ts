@@ -146,8 +146,8 @@ import { ToastService } from '../../../../../core/services/toast.service';
     </div>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
+    @use 'styles/tokens' as *;
+    @use 'styles/mixins' as *;
     
     // ========================================================================
     // PAGE LAYOUT
@@ -370,59 +370,59 @@ export class ForgotPasswordComponent {
   // ========================================================================
   // DEPENDENCIES
   // ========================================================================
-  
+
   private readonly fb = inject(FormBuilder);
   private readonly toast = inject(ToastService);
-  
+
   // ========================================================================
   // SIGNALS
   // ========================================================================
-  
+
   /** Estado de carga */
   readonly isLoading = signal(false);
-  
+
   /** Email enviado */
   readonly emailSent = signal(false);
-  
+
   /** Mensaje de error */
   readonly errorMessage = signal('');
-  
+
   // ========================================================================
   // FORM
   // ========================================================================
-  
+
   /** Formulario de reset */
   readonly resetForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]]
   });
-  
+
   // ========================================================================
   // MÉTODOS
   // ========================================================================
-  
+
   /**
    * Manejar submit del formulario
    */
   async onSubmit(): Promise<void> {
     if (this.resetForm.invalid) return;
-    
+
     this.isLoading.set(true);
     this.errorMessage.set('');
-    
+
     try {
       const { email } = this.resetForm.value;
-      
+
       // TODO: Llamar al AuthFacade para reset de contraseña
       // await this.authFacade.requestPasswordReset(email);
-      
+
       // Simulación
       await new Promise(resolve => setTimeout(resolve, 1500));
-      
+
       console.log('Reset password solicitado para:', email);
-      
+
       this.emailSent.set(true);
       this.toast.success('Email enviado correctamente');
-      
+
     } catch (error: any) {
       console.error('Error al solicitar reset:', error);
       this.errorMessage.set(
@@ -433,37 +433,37 @@ export class ForgotPasswordComponent {
       this.isLoading.set(false);
     }
   }
-  
+
   /**
    * Reenviar email
    */
   async resendEmail(): Promise<void> {
     this.emailSent.set(false);
-    
+
     // Pequeño delay para que el usuario vea el cambio
     await new Promise(resolve => setTimeout(resolve, 300));
-    
+
     this.onSubmit();
   }
-  
+
   /**
    * Obtener mensaje de error de un campo
    */
   getFieldError(fieldName: string): string {
     const control = this.resetForm.get(fieldName);
-    
+
     if (!control || !control.errors || !control.touched) {
       return '';
     }
-    
+
     if (control.errors['required']) {
       return 'Este campo es requerido';
     }
-    
+
     if (control.errors['email']) {
       return 'Email inválido';
     }
-    
+
     return 'Campo inválido';
   }
 }

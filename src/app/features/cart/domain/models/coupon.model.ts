@@ -34,27 +34,27 @@ export interface Coupon {
   code: string; // Código del cupón (ej: "SAVE10")
   name: string; // Nombre descriptivo
   description?: string;
-  
+
   // Tipo de descuento
   type: CouponType;
   value: number; // Valor del descuento (10 = 10% o $10 según type)
-  
+
   // Status
   status: CouponStatus;
   isActive: boolean;
-  
+
   // Restricciones
   restrictions: CouponRestrictions;
-  
+
   // Límites de uso
   maxUses?: number; // Máximo de usos totales
   usedCount: number; // Veces que se ha usado
   maxUsesPerUser?: number; // Máximo de usos por usuario
-  
+
   // Vigencia
   validFrom: Date;
   validUntil: Date;
-  
+
   // Metadata
   createdAt: Date;
   updatedAt: Date;
@@ -65,7 +65,7 @@ export interface Coupon {
  */
 export function createCoupon(partial: Partial<Coupon>): Coupon {
   const now = new Date();
-  
+
   return {
     id: partial.id || '',
     code: partial.code || '',
@@ -91,7 +91,7 @@ export function createCoupon(partial: Partial<Coupon>): Coupon {
  */
 export function isCouponValid(coupon: Coupon): boolean {
   const now = new Date();
-  
+
   return (
     coupon.isActive &&
     coupon.status === CouponStatus.ACTIVE &&
@@ -129,12 +129,12 @@ export function canUserUseCoupon(
       return false;
     }
   }
-  
+
   // Verificar límite de usos por usuario
   if (coupon.maxUsesPerUser && userUsageCount >= coupon.maxUsesPerUser) {
     return false;
   }
-  
+
   return true;
 }
 
@@ -154,29 +154,29 @@ export function calculateCouponDiscount(
   subtotal: number
 ): number {
   let discount = 0;
-  
+
   switch (coupon.type) {
     case CouponType.PERCENTAGE:
       discount = (subtotal * coupon.value) / 100;
-      
+
       // Aplicar límite máximo si existe
       if (coupon.restrictions.maxDiscountAmount) {
         discount = Math.min(discount, coupon.restrictions.maxDiscountAmount);
       }
       break;
-      
+
     case CouponType.FIXED:
       discount = coupon.value;
       // No puede ser mayor al subtotal
       discount = Math.min(discount, subtotal);
       break;
-      
+
     case CouponType.FREE_SHIPPING:
       // El descuento se aplica en el shipping, aquí retornamos 0
       discount = 0;
       break;
   }
-  
+
   return Math.max(0, discount);
 }
 
@@ -198,11 +198,11 @@ export function getCouponValidationError(
     }
     return 'Este cupón no está activo';
   }
-  
+
   if (!meetsMinimumAmount(coupon, subtotal)) {
     return `Compra mínima requerida: $${coupon.restrictions.minPurchaseAmount}`;
   }
-  
+
   if (userId && !canUserUseCoupon(coupon, userId, userUsageCount)) {
     if (coupon.restrictions.userIds?.length && !coupon.restrictions.userIds.includes(userId)) {
       return 'Este cupón no está disponible para tu cuenta';
@@ -211,7 +211,7 @@ export function getCouponValidationError(
       return 'Ya has usado este cupón el máximo de veces permitido';
     }
   }
-  
+
   return null;
 }
 
@@ -222,13 +222,13 @@ export function formatCouponValue(coupon: Coupon): string {
   switch (coupon.type) {
     case CouponType.PERCENTAGE:
       return `${coupon.value}% de descuento`;
-      
+
     case CouponType.FIXED:
       return `$${coupon.value} de descuento`;
-      
+
     case CouponType.FREE_SHIPPING:
       return 'Envío gratis';
-      
+
     default:
       return '';
   }

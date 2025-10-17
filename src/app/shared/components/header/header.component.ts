@@ -8,6 +8,7 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,6 +16,8 @@ import { MatBadgeModule } from '@angular/material/badge';
 import { MatMenuModule } from '@angular/material/menu';
 import { ButtonComponent } from '../button/button.component';
 import { ThemeService } from '../../../core/services/theme.service';
+import { MatDivider } from "@angular/material/divider";
+import { MatDividerModule } from '@angular/material/divider';
 
 /**
  * Interfaz para items del menú de navegación
@@ -39,17 +42,20 @@ interface NavItem {
  */
 @Component({
   selector: 'app-header',
-  standalone: true,
   imports: [
+    MatDividerModule,
     CommonModule,
     RouterModule,
+    FormsModule,
     MatToolbarModule,
     MatIconModule,
     MatButtonModule,
     MatBadgeModule,
     MatMenuModule,
     ButtonComponent,
+    MatDivider
   ],
+
   template: `
     <header class="header">
       <mat-toolbar class="toolbar">
@@ -220,8 +226,8 @@ interface NavItem {
     </mat-menu>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
+              @use 'styles/tokens' as *;
+              @use 'styles/mixins' as *;
     
     // ========================================================================
     // HEADER PRINCIPAL
@@ -496,35 +502,35 @@ export class HeaderComponent {
   // ========================================================================
   // SERVICES
   // ========================================================================
-  
+
   private readonly themeService = inject(ThemeService);
-  
+
   // ========================================================================
   // SIGNALS
   // ========================================================================
-  
+
   /** Estado del menú móvil */
   readonly mobileMenuOpen = signal(false);
-  
+
   /** Query de búsqueda */
   searchQuery = '';
-  
+
   /** Cantidad de items en el carrito */
   readonly cartCount = signal(0);
-  
+
   /** Cantidad de items en wishlist */
   readonly wishlistCount = signal(0);
-  
+
   /** Estado de autenticación */
   readonly isAuthenticated = signal(false);
-  
+
   /** Modo oscuro activo */
   readonly isDarkMode = this.themeService.isDarkMode;
-  
+
   // ========================================================================
   // DATOS
   // ========================================================================
-  
+
   /** Items de navegación */
   readonly navItems: NavItem[] = [
     { label: 'Inicio', route: '/', icon: 'home' },
@@ -533,32 +539,32 @@ export class HeaderComponent {
     { label: 'Ofertas', route: '/deals', icon: 'local_offer', badge: 5 },
     { label: 'Contacto', route: '/contact', icon: 'contact_support' },
   ];
-  
+
   // ========================================================================
   // MÉTODOS
   // ========================================================================
-  
+
   /**
    * Alternar tema claro/oscuro
    */
   toggleTheme(): void {
     this.themeService.toggleTheme();
   }
-  
+
   /**
    * Abrir/cerrar menú móvil
    */
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update(open => !open);
   }
-  
+
   /**
    * Cerrar menú móvil
    */
   closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
   }
-  
+
   /**
    * Manejar búsqueda
    */
@@ -569,7 +575,7 @@ export class HeaderComponent {
       // this.router.navigate(['/search'], { queryParams: { q: this.searchQuery } });
     }
   }
-  
+
   /**
    * Cerrar sesión
    */

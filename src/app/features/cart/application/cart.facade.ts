@@ -211,11 +211,11 @@ export class CartFacade {
    */
   startWatching(): void {
     const userId = this.currentUserId();
-
+    
     if (userId) {
       // Convertir Observable a Signal
       const cartSignal = toSignal(this.repository.watchCart(userId));
-
+      
       // Actualizar cuando cambie
       this.cart.set(cartSignal() || createCart({ userId }));
     }

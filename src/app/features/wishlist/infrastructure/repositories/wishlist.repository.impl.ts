@@ -6,7 +6,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { Observable, map, from } from 'rxjs';
-import { WishlistRepositoryPort } from '../domain/wishlist.repository.port';
+import { WishlistRepositoryPort } from '../../domain/ports/wishlist.repository.port';
 import {
   Wishlist,
   WishlistSettings,
@@ -14,19 +14,19 @@ import {
   WishlistAlert,
   WishlistError,
   WishlistErrorCode
-} from '../domain/wishlist.model';
+} from '../../domain/models/wishlist.model';
 import {
   WishlistItem,
   CreateWishlistItemDto,
   UpdateWishlistItemDto
-} from '../domain/wishlist-item.model';
-import { WishlistDomainService } from '../domain/wishlist.domain.service';
+} from '../../domain/models/wishlist-item.model';
+import { WishlistDomainService } from '../../domain/services/wishlist.domain.service';
 import {
   FirebaseWishlistAdapter,
   WishlistDoc,
   WishlistItemDoc,
   WishlistAlertDoc
-} from './firebase-wishlist.adapter';
+} from '../adapters/firebase-wishlist.adapter';
 import { Timestamp } from '@angular/fire/firestore';
 
 @Injectable({ providedIn: 'root' })
@@ -92,7 +92,7 @@ export class WishlistRepositoryImpl extends WishlistRepositoryPort {
     updates: UpdateWishlistItemDto
   ): Promise<WishlistItem> {
     const updatedDoc = await this.adapter.updateItem(userId, itemId, updates as any);
-    
+
     if (!updatedDoc) {
       throw new WishlistError(
         'Item no encontrado',
@@ -121,7 +121,7 @@ export class WishlistRepositoryImpl extends WishlistRepositoryPort {
   async generateShareToken(userId: string): Promise<ShareWishlistDto> {
     const shareToken = await this.adapter.generateShareToken(userId);
     const baseUrl = window.location.origin;
-    
+
     return {
       shareUrl: `${baseUrl}/wishlist/shared/${shareToken}`,
       shareToken
@@ -130,7 +130,7 @@ export class WishlistRepositoryImpl extends WishlistRepositoryPort {
 
   async getSharedWishlist(shareToken: string): Promise<Wishlist> {
     const doc = await this.adapter.getSharedWishlist(shareToken);
-    
+
     if (!doc) {
       throw new WishlistError(
         'Wishlist compartida no encontrada o no disponible',
@@ -151,7 +151,7 @@ export class WishlistRepositoryImpl extends WishlistRepositoryPort {
     // TODO: Implementar sincronización con el módulo de productos
     // Por ahora solo actualizamos el timestamp
     const wishlist = await this.adapter.getWishlist(userId);
-    
+
     if (!wishlist) return;
 
     // Aquí se debe hacer:

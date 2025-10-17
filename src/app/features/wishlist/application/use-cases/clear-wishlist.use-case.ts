@@ -4,7 +4,7 @@
  */
 
 import { inject } from '@angular/core';
-import { WishlistRepositoryPort } from '../../domain/wishlist.repository.port';
+import { WishlistRepositoryPort } from '../../domain/ports/wishlist.repository.port';
 
 export class ClearWishlistUseCase {
   private readonly repository = inject(WishlistRepositoryPort);

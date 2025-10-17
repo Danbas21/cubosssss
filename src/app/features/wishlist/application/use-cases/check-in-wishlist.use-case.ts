@@ -4,7 +4,7 @@
  */
 
 import { inject } from '@angular/core';
-import { WishlistRepositoryPort } from '../../domain/wishlist.repository.port';
+import { WishlistRepositoryPort } from '../../domain/ports/wishlist.repository.port';
 
 export class CheckInWishlistUseCase {
   private readonly repository = inject(WishlistRepositoryPort);
@@ -13,8 +13,8 @@ export class CheckInWishlistUseCase {
    * Verifica si un producto/variante está en la wishlist
    */
   async execute(
-    userId: string, 
-    productId: string, 
+    userId: string,
+    productId: string,
     variantId?: string
   ): Promise<boolean> {
     return this.repository.checkIfInWishlist(userId, productId, variantId);

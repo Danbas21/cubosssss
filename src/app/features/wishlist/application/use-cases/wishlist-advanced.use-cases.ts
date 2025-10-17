@@ -4,13 +4,13 @@
  */
 
 import { inject } from '@angular/core';
-import { WishlistRepositoryPort } from '../../domain/wishlist.repository.port';
-import { 
-  WishlistSettings, 
+import { WishlistRepositoryPort } from '../../domain/ports/wishlist.repository.port';
+import {
+  WishlistSettings,
   ShareWishlistDto,
-  WishlistAlert 
-} from '../../domain/wishlist.model';
-import { UpdateWishlistItemDto, WishlistItem } from '../../domain/wishlist-item.model';
+  WishlistAlert
+} from '../../domain/models/wishlist.model';
+import { UpdateWishlistItemDto, WishlistItem } from '../../domain/models/wishlist-item.model';
 
 /**
  * Actualiza un item de la wishlist (notas, prioridad, alertas)
@@ -19,8 +19,8 @@ export class UpdateWishlistItemUseCase {
   private readonly repository = inject(WishlistRepositoryPort);
 
   async execute(
-    userId: string, 
-    itemId: string, 
+    userId: string,
+    itemId: string,
     updates: UpdateWishlistItemDto
   ): Promise<WishlistItem> {
     return this.repository.updateItem(userId, itemId, updates);

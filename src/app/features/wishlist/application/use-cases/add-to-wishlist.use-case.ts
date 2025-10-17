@@ -4,16 +4,16 @@
  */
 
 import { inject } from '@angular/core';
-import { WishlistRepositoryPort } from '../domain/wishlist.repository.port';
-import { WishlistDomainService } from '../domain/wishlist.domain.service';
-import { CreateWishlistItemDto, WishlistItem } from '../domain/wishlist-item.model';
+import { WishlistRepositoryPort } from '../../domain/ports/wishlist.repository.port';
+import { WishlistDomainService } from '../../domain/services/wishlist.domain.service';
+import { CreateWishlistItemDto, WishlistItem } from '../../domain/models/wishlist-item.model';
 import { firstValueFrom } from 'rxjs';
 
 export class AddToWishlistUseCase {
   private readonly repository = inject(WishlistRepositoryPort);
 
   async execute(
-    userId: string, 
+    userId: string,
     dto: CreateWishlistItemDto
   ): Promise<WishlistItem> {
     // 1. Validar los datos del item
@@ -24,8 +24,8 @@ export class AddToWishlistUseCase {
 
     // 3. Validar que se puede agregar
     WishlistDomainService.validateAddItem(
-      wishlist, 
-      dto.productId, 
+      wishlist,
+      dto.productId,
       dto.variantId
     );
 

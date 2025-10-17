@@ -6,7 +6,7 @@
 import { inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { WishlistRepositoryPort } from '../../domain/ports/wishlist.repository.port';
-import { Wishlist } from '../../domain/models/wishlist-item.model';
+import { Wishlist } from '../../domain/models/wishlist.model';
 
 export class GetWishlistUseCase {
   private readonly repository = inject(WishlistRepositoryPort);

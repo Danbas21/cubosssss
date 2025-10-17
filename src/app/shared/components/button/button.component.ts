@@ -68,8 +68,9 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
     </button>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
+
+      @use 'styles/tokens' as *;
+      @use 'styles/mixins' as *;
     
     :host {
       display: inline-block;
@@ -252,72 +253,72 @@ export class ButtonComponent {
   // ========================================================================
   // INPUTS (usando signals)
   // ========================================================================
-  
+
   /** Variante del botón */
   variant = input<ButtonVariant>('primary');
-  
+
   /** Tamaño del botón */
   size = input<ButtonSize>('md');
-  
+
   /** Tipo del botón HTML */
   type = input<'button' | 'submit' | 'reset'>('button');
-  
+
   /** Estado deshabilitado */
   disabled = input<boolean>(false);
-  
+
   /** Estado de carga */
   loading = input<boolean>(false);
-  
+
   /** Ancho completo */
   fullWidth = input<boolean>(false);
-  
+
   /** Tiene icono a la izquierda */
   iconLeft = input<boolean>(false);
-  
+
   /** Tiene icono a la derecha */
   iconRight = input<boolean>(false);
-  
+
   // ========================================================================
   // OUTPUTS
   // ========================================================================
-  
+
   /** Evento de click */
   clicked = output<Event>();
-  
+
   // ========================================================================
   // COMPUTED SIGNALS
   // ========================================================================
-  
+
   /**
    * Clases CSS del botón basadas en props
    */
   buttonClasses = computed(() => {
     const classes: string[] = [];
-    
+
     // Variante
     classes.push(`button-${this.variant()}`);
-    
+
     // Tamaño
     classes.push(`button-${this.size()}`);
-    
+
     // Full width
     if (this.fullWidth()) {
       classes.push('button-full');
     }
-    
+
     return classes.join(' ');
   });
-  
+
   // ========================================================================
   // MÉTODOS
   // ========================================================================
-  
+
   /**
    * Manejar click del botón
    */
-  handleClick(): void {
+  handleClick(event?: Event): void {
     if (!this.disabled() && !this.loading()) {
-      this.clicked.emit();
+      this.clicked.emit(event || new Event('click'));
     }
   }
 }

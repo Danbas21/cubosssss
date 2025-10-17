@@ -7,8 +7,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { ButtonComponent } from '../shared/components/button/button.component';
-import { CardComponent } from '../shared/components/card/card.component';
+import { ButtonComponent } from '#shared/components/button/button.component';
+import { CardComponent } from '#shared/components/card/card.component';
 
 /**
  * Componente de la página principal (Home)
@@ -91,8 +91,9 @@ import { CardComponent } from '../shared/components/card/card.component';
     </div>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
+         @use 'styles/_tokens' as *;
+         @use 'styles/_mixins' as *;
+       
     
     // ========================================================================
     // HERO SECTION
@@ -258,7 +259,7 @@ export class HomeComponent {
   // ========================================================================
   // DATA
   // ========================================================================
-  
+
   /** Categorías principales */
   readonly categories = [
     {
@@ -290,7 +291,7 @@ export class HomeComponent {
       slug: 'decoracion'
     }
   ];
-  
+
   /** Features de la plataforma */
   readonly features = [
     {

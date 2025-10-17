@@ -4,7 +4,10 @@
 // Mixins reutilizables para responsive, tipografía, layout y más
 // ============================================================================
 
-@import 'tokens';
+
+
+
+@use 'styles/tokens' as *;
 
 // ============================================================================
 // RESPONSIVE BREAKPOINTS (Mobile-first)

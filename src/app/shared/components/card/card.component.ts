@@ -66,10 +66,11 @@ export type CardVariant = 'elevated' | 'outlined' | 'flat';
     </div>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
+            @use 'styles/tokens' as *;
+            @use 'styles/mixins' as *;
     
-    :host {
+    
+         :host {
       display: block;
     }
     
@@ -271,70 +272,70 @@ export class CardComponent {
   // ========================================================================
   // INPUTS
   // ========================================================================
-  
+
   /** Variante del card */
   variant = input<CardVariant>('elevated');
-  
+
   /** El card es clickeable */
   clickable = input<boolean>(false);
-  
+
   /** Padding reducido */
   compact = input<boolean>(false);
-  
+
   /** Sin padding en el contenido */
   noPadding = input<boolean>(false);
-  
+
   // ========================================================================
   // PROPIEDADES
   // ========================================================================
-  
+
   /** Indica si tiene header */
   hasHeader = false;
-  
+
   /** Indica si tiene footer */
   hasFooter = false;
-  
+
   /** Indica si tiene cover */
   hasCover = false;
-  
+
   // ========================================================================
   // LIFECYCLE
   // ========================================================================
-  
+
   ngAfterContentInit(): void {
     // Detectar si hay contenido proyectado en los slots
     // Esto se hace mediante @ContentChild en versiones anteriores
     // En Angular 20 con signals, lo simplificamos verificando en el template
   }
-  
+
   // ========================================================================
   // COMPUTED SIGNALS
   // ========================================================================
-  
+
   /**
    * Clases CSS del card basadas en props
    */
   cardClasses = computed(() => {
     const classes = ['card'];
-    
+
     // Variante
     classes.push(`card-${this.variant()}`);
-    
+
     // Clickable
     if (this.clickable()) {
       classes.push('card-clickable');
     }
-    
+
     // Compact
     if (this.compact()) {
       classes.push('card-compact');
     }
-    
+
     // No padding
     if (this.noPadding()) {
       classes.push('card-no-padding');
     }
-    
+
     return classes.join(' ');
   });
 }

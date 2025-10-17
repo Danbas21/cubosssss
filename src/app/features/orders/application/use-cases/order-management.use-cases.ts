@@ -69,7 +69,9 @@ export class GetFilteredOrdersUseCase {
 
   execute(
     userId: string,
-    filters: OrderFilters = {},
+    filters: OrderFilters = {
+
+    },
     sortField: OrderSortField = OrderSortField.CREATED_AT,
     sortDirection: 'asc' | 'desc' = 'desc'
   ): Observable<Order[]> {
@@ -188,7 +190,8 @@ export class SearchOrdersUseCase {
 
   execute(userId: string, searchQuery: string): Observable<Order[]> {
     const filters: OrderFilters = {
-      searchQuery
+      searchQuery,
+
     };
 
     const sort: OrderSortOptions = {
@@ -209,7 +212,8 @@ export class GetOrdersByDateRangeUseCase {
   execute(userId: string, dateFrom: Date, dateTo: Date): Observable<Order[]> {
     const filters: OrderFilters = {
       dateFrom,
-      dateTo
+      dateTo,
+
     };
 
     const sort: OrderSortOptions = {
@@ -229,7 +233,8 @@ export class GetOrdersByStatusUseCase {
 
   execute(userId: string, statuses: OrderStatus[]): Observable<Order[]> {
     const filters: OrderFilters = {
-      status: statuses
+      status: statuses,
+
     };
 
     const sort: OrderSortOptions = {

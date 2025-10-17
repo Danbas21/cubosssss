@@ -4,8 +4,8 @@
  */
 
 import { Provider } from '@angular/core';
-import { WishlistRepositoryPort } from './domain/wishlist.repository.port';
-import { WishlistRepositoryImpl } from './infrastructure/wishlist.repository.impl';
+import { WishlistRepositoryPort } from './domain//ports/wishlist.repository.port';
+import { WishlistRepositoryImpl } from './infrastructure/repositories/wishlist.repository.impl';
 
 // Use Cases
 import { AddToWishlistUseCase } from './application/use-cases/add-to-wishlist.use-case';
@@ -36,7 +36,7 @@ export const WISHLIST_PROVIDERS: Provider[] = [
     provide: WishlistRepositoryPort,
     useClass: WishlistRepositoryImpl
   },
-  
+
   // Use Cases
   AddToWishlistUseCase,
   RemoveFromWishlistUseCase,
@@ -53,6 +53,6 @@ export const WISHLIST_PROVIDERS: Provider[] = [
   GetWishlistAlertsUseCase,
   MarkAlertAsReadUseCase,
   MarkAllAlertsAsReadUseCase
-  
+
   // Facade se registra automáticamente con providedIn: 'root'
 ];

@@ -123,9 +123,8 @@ export type SpinnerVariant = 'primary' | 'secondary' | 'white' | 'current';
     }
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
-    
+            @use 'styles/tokens' as *;
+            @use 'styles/mixins' as *;
     // ========================================================================
     // CONTAINER
     // ========================================================================
@@ -423,64 +422,64 @@ export class LoadingComponent {
   // ========================================================================
   // INPUTS
   // ========================================================================
-  
+
   /** Tipo de spinner */
   type = input<SpinnerType>('spinner');
-  
+
   /** Tamaño del spinner */
   size = input<SpinnerSize>('md');
-  
+
   /** Variante de color */
   variant = input<SpinnerVariant>('primary');
-  
+
   /** Texto a mostrar */
   text = input<string>('');
-  
+
   /** Mostrar en fullscreen */
   fullscreen = input<boolean>(false);
-  
+
   /** Mostrar overlay (solo con fullscreen) */
   overlay = input<boolean>(true);
-  
+
   /** Layout en bloque (vertical) */
   block = input<boolean>(false);
-  
+
   // ========================================================================
   // PROPIEDADES
   // ========================================================================
-  
+
   /** Indica si hay contenido proyectado */
   hasContent = false;
-  
+
   // ========================================================================
   // COMPUTED SIGNALS
   // ========================================================================
-  
+
   /**
    * Clases del container
    */
   containerClasses = computed(() => {
     const classes = ['loading-container'];
-    
+
     if (this.block()) {
       classes.push('loading-container-block');
     }
-    
+
     return classes.join(' ');
   });
-  
+
   /**
    * Clases del spinner
    */
   spinnerClasses = computed(() => {
     const classes = ['spinner'];
-    
+
     // Tamaño
     classes.push(`spinner-${this.size()}`);
-    
+
     // Variante
     classes.push(`spinner-${this.variant()}`);
-    
+
     return classes.join(' ');
   });
 }

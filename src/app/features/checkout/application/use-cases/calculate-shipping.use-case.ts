@@ -4,10 +4,10 @@
  */
 
 import { inject } from '@angular/core';
-import { CheckoutRepositoryPort } from '../../domain/checkout.repository.port';
-import { CheckoutDomainService } from '../../domain/checkout.domain.service';
-import { ShippingCalculation, ShippingOption } from '../../domain/shipping.model';
-import { CheckoutError, CheckoutErrorCode } from '../../domain/checkout.model';
+import { CheckoutRepositoryPort } from '../../domain/ports/checkout.repository.port';
+import { CheckoutDomainService } from '../../domain/services/checkout.domain.service';
+import { ShippingCalculation, ShippingOption } from '../../domain/models/shipping.model';
+import { CheckoutError, CheckoutErrorCode } from '../../domain/models/checkout.model';
 
 export class CalculateShippingUseCase {
   private readonly repository = inject(CheckoutRepositoryPort);

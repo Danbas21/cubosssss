@@ -5,16 +5,16 @@
 
 import { inject } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
-import { CheckoutRepositoryPort } from '../../domain/checkout.repository.port';
-import { CheckoutDomainService } from '../../domain/checkout.domain.service';
-import { 
-  CheckoutSession, 
+import { CheckoutRepositoryPort } from '../../domain/ports/checkout.repository.port';
+import { CheckoutDomainService } from '../../domain/services/checkout.domain.service';
+import {
+  CheckoutSession,
   UpdateCheckoutDto,
   CheckoutStep,
   CheckoutError,
   CheckoutErrorCode
-} from '../../domain/checkout.model';
-import { Order, CreateOrderDto } from '../../domain/order.model';
+} from '../../domain/models/checkout.model';
+import { Order, CreateOrderDto } from '../../domain/models/order.model';
 
 /**
  * Obtiene o crea la sesión de checkout
@@ -36,7 +36,7 @@ export class StartCheckoutUseCase {
   async execute(userId: string, cartId: string): Promise<CheckoutSession> {
     // Validar que el carrito tenga items
     const hasStock = await this.repository.validateCartStock(cartId);
-    
+
     if (!hasStock) {
       throw new CheckoutError(
         'Algunos productos en tu carrito ya no tienen stock disponible',
@@ -55,7 +55,7 @@ export class UpdateCheckoutSessionUseCase {
   private readonly repository = inject(CheckoutRepositoryPort);
 
   async execute(
-    userId: string, 
+    userId: string,
     updates: UpdateCheckoutDto
   ): Promise<CheckoutSession> {
     const session = await firstValueFrom(
@@ -170,7 +170,7 @@ export class CreateOrderUseCase {
 
     // Validar sesión
     const validation = CheckoutDomainService.validateCheckoutSession(session);
-    
+
     if (!validation.canPlaceOrder) {
       const errorMessages = validation.errors.map(e => e.message).join(', ');
       throw new CheckoutError(
@@ -196,7 +196,15 @@ export class CreateOrderUseCase {
       shippingOptionId: session.selectedShippingOption!.id,
       paymentMethodId: session.selectedPaymentMethod!.id,
       requiresInvoice: session.requiresInvoice,
-      invoice: session.invoiceData,
+      invoice: session.invoiceData ? {
+        ...session.invoiceData,
+        fiscalAddress: {
+          ...session.invoiceData.fiscalAddress,
+          fullName: session.shippingAddress?.fullName || '',
+          phoneNumber: session.shippingAddress?.phoneNumber || '',
+          country: session.shippingAddress?.country || 'MX'
+        }
+      } : undefined,
       customerNotes: undefined
     };
 

@@ -25,7 +25,7 @@ import {
   arrayUnion
 } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
-import { Order, OrderStatus } from '../../checkout/domain/order.model';
+import { Order, OrderStatus } from '../../domain/models/order.model';
 
 // ========== FIRESTORE DOCUMENTS ==========
 
@@ -33,39 +33,39 @@ export interface OrderDoc {
   id: string;
   orderNumber: string;
   userId: string;
-  
+
   // Items
   items: any[];
-  
+
   // Shipping
   shippingAddress: any;
   shippingOption: any;
-  
+
   // Payment
   paymentMethod: any;
   paymentStatus: string;
   paymentIntentId?: string;
   transactionId?: string;
-  
+
   // Totals
   totals: any;
-  
+
   // Coupon
   appliedCoupon?: any;
-  
+
   // Status
   status: OrderStatus;
   fulfillmentStatus: string;
-  
+
   // Tracking
   trackingNumber?: string;
   trackingUrl?: string;
   carrier?: string;
-  
+
   // Invoice
   invoice?: any;
   requiresInvoice: boolean;
-  
+
   // Metadata
   notes?: string;
   customerNotes?: string;
@@ -75,7 +75,7 @@ export interface OrderDoc {
   shippedAt?: Timestamp;
   deliveredAt?: Timestamp;
   cancelledAt?: Timestamp;
-  
+
   // Timeline
   timeline: any[];
 }
@@ -124,7 +124,7 @@ export interface OrderReturnDoc {
 @Injectable({ providedIn: 'root' })
 export class FirebaseOrderAdapter {
   private readonly firestore = inject(Firestore);
-  
+
   private readonly ORDERS_COLLECTION = 'orders';
   private readonly TRACKING_COLLECTION = 'order_tracking';
   private readonly CANCELLATIONS_COLLECTION = 'order_cancellations';
@@ -195,7 +195,7 @@ export class FirebaseOrderAdapter {
    */
   async updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
     const orderRef = doc(this.firestore, this.ORDERS_COLLECTION, orderId);
-    
+
     const updates: any = {
       status,
       updatedAt: serverTimestamp()
@@ -220,7 +220,7 @@ export class FirebaseOrderAdapter {
    */
   async addOrderEvent(orderId: string, event: any): Promise<void> {
     const orderRef = doc(this.firestore, this.ORDERS_COLLECTION, orderId);
-    
+
     await updateDoc(orderRef, {
       timeline: arrayUnion({
         ...event,
@@ -240,7 +240,7 @@ export class FirebaseOrderAdapter {
     carrier: string
   ): Promise<void> {
     const orderRef = doc(this.firestore, this.ORDERS_COLLECTION, orderId);
-    
+
     await updateDoc(orderRef, {
       trackingNumber,
       carrier,
@@ -351,7 +351,7 @@ export class FirebaseOrderAdapter {
     refundAmount?: number
   ): Promise<void> {
     const cancellationRef = doc(this.firestore, this.CANCELLATIONS_COLLECTION, orderId);
-    
+
     const updates: any = {
       status,
       processedAt: serverTimestamp()
@@ -431,7 +431,7 @@ export class FirebaseOrderAdapter {
    */
   async updateReturnStatus(returnId: string, status: string): Promise<void> {
     const returnRef = doc(this.firestore, this.RETURNS_COLLECTION, returnId);
-    
+
     const updates: any = {
       status
     };

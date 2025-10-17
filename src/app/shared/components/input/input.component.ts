@@ -7,10 +7,10 @@
 
 import { Component, input, output, signal, computed, forwardRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon'; import { MatDividerModule } from '@angular/material/divider';
 
 /**
  * Tipos de input disponibles
@@ -42,9 +42,12 @@ export type InputSize = 'sm' | 'md' | 'lg';
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatIconModule,
+    MatDividerModule,  //
   ],
   providers: [
     {
@@ -85,9 +88,9 @@ export type InputSize = 'sm' | 'md' | 'lg';
           [required]="required()"
           [min]="min()"
           [max]="max()"
-          [minlength]="minLength()"
-          [maxlength]="maxLength()"
-          [pattern]="pattern()"
+          [attr.minlength]="minLength()"
+          [attr.maxlength]="maxLength()"
+          [attr.pattern]="pattern()"
           [autocomplete]="autocomplete()"
           [value]="value()"
           (input)="onInput($event)"
@@ -147,8 +150,8 @@ export type InputSize = 'sm' | 'md' | 'lg';
     </div>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
+         @use 'styles/tokens' as *;
+         @use 'styles/mixins' as *;
     
     // ========================================================================
     // CONTAINER
@@ -371,100 +374,100 @@ export class InputComponent implements ControlValueAccessor {
   // ========================================================================
   // INPUTS
   // ========================================================================
-  
+
   /** Etiqueta del input */
   label = input<string>('');
-  
+
   /** Tipo de input */
   type = input<InputType>('text');
-  
+
   /** Tamaño del input */
   size = input<InputSize>('md');
-  
+
   /** Placeholder */
   placeholder = input<string>('');
-  
+
   /** Input deshabilitado */
   disabled = input<boolean>(false);
-  
+
   /** Input de solo lectura */
   readonly = input<boolean>(false);
-  
+
   /** Input requerido */
   required = input<boolean>(false);
-  
+
   /** Mensaje de error */
   error = input<string>('');
-  
+
   /** Texto de ayuda */
   helperText = input<string>('');
-  
+
   /** Icono izquierdo */
   iconLeft = input<string>('');
-  
+
   /** Icono derecho */
   iconRight = input<string>('');
-  
+
   /** Permitir limpiar valor */
   clearable = input<boolean>(false);
-  
+
   /** Mostrar contador de caracteres */
   showCounter = input<boolean>(false);
-  
+
   /** Valor mínimo (para number) */
   min = input<number | undefined>(undefined);
-  
+
   /** Valor máximo (para number) */
   max = input<number | undefined>(undefined);
-  
+
   /** Longitud mínima */
   minLength = input<number | undefined>(undefined);
-  
+
   /** Longitud máxima */
   maxLength = input<number | undefined>(undefined);
-  
+
   /** Patrón de validación */
   pattern = input<string | undefined>(undefined);
-  
+
   /** Autocomplete */
   autocomplete = input<string>('off');
-  
+
   /** Aria label */
   ariaLabel = input<string>('');
-  
+
   // ========================================================================
   // OUTPUTS
   // ========================================================================
-  
+
   /** Evento cuando el input obtiene foco */
   focused = output<void>();
-  
+
   /** Evento cuando el input pierde foco */
   blurred = output<void>();
-  
+
   // ========================================================================
   // SIGNALS INTERNOS
   // ========================================================================
-  
+
   /** Valor del input */
   private readonly valueSignal = signal<string>('');
   readonly value = this.valueSignal.asReadonly();
-  
+
   /** Mostrar contraseña */
   readonly showPassword = signal(false);
-  
+
   /** Input ID único */
   readonly inputId = signal(`input-${Math.random().toString(36).substr(2, 9)}`);
-  
+
   /** Error ID */
   readonly errorId = computed(() => `${this.inputId()}-error`);
-  
+
   /** Helper text ID */
   readonly helperTextId = computed(() => `${this.inputId()}-helper`);
-  
+
   /** Tiene error */
   readonly hasError = computed(() => !!this.error());
-  
+
   /** Tipo actual del input (cambia si es password y se muestra) */
   readonly inputType = computed(() => {
     if (this.type() === 'password' && this.showPassword()) {
@@ -472,27 +475,27 @@ export class InputComponent implements ControlValueAccessor {
     }
     return this.type();
   });
-  
+
   // ========================================================================
   // COMPUTED SIGNALS
   // ========================================================================
-  
+
   /**
    * Clases del container
    */
   containerClasses = computed(() => {
     return 'input-container';
   });
-  
+
   /**
    * Clases del input
    */
   inputClasses = computed(() => {
     const classes = ['input'];
-    
+
     // Tamaño
     classes.push(`input-${this.size()}`);
-    
+
     // Con icono
     if (this.iconLeft() || this.type() === 'password') {
       classes.push('has-icon-left');
@@ -500,42 +503,42 @@ export class InputComponent implements ControlValueAccessor {
     if (this.iconRight() || this.clearable() || this.type() === 'password') {
       classes.push('has-icon-right');
     }
-    
+
     // Estado
     if (this.hasError()) {
       classes.push('input-error');
     }
-    
+
     return classes.join(' ');
   });
-  
+
   // ========================================================================
   // CONTROL VALUE ACCESSOR
   // ========================================================================
-  
-  private onChange: (value: string) => void = () => {};
-  onTouched: () => void = () => {};
-  
+
+  private onChange: (value: string) => void = () => { };
+  onTouched: () => void = () => { };
+
   writeValue(value: string): void {
     this.valueSignal.set(value || '');
   }
-  
+
   registerOnChange(fn: (value: string) => void): void {
     this.onChange = fn;
   }
-  
+
   registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
-  
+
   setDisabledState(isDisabled: boolean): void {
     // El estado disabled se maneja via input signal
   }
-  
+
   // ========================================================================
   // MÉTODOS
   // ========================================================================
-  
+
   /**
    * Manejar input
    */
@@ -545,21 +548,21 @@ export class InputComponent implements ControlValueAccessor {
     this.valueSignal.set(value);
     this.onChange(value);
   }
-  
+
   /**
    * Manejar foco
    */
   onFocus(): void {
     this.focused.emit();
   }
-  
+
   /**
    * Alternar visibilidad de contraseña
    */
   togglePasswordVisibility(): void {
     this.showPassword.update(show => !show);
   }
-  
+
   /**
    * Limpiar valor
    */

@@ -7,6 +7,7 @@
 
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ButtonComponent } from '../button/button.component';
@@ -40,14 +41,15 @@ interface FooterSection {
  */
 @Component({
   selector: 'app-footer',
-  standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     RouterModule,
     MatIconModule,
     ButtonComponent,
     InputComponent,
   ],
+
   template: `
     <footer class="footer">
       <!-- Main footer content -->
@@ -189,9 +191,8 @@ interface FooterSection {
     </footer>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
-    
+             @use 'styles/tokens' as *;
+             @use 'styles/mixins' as *;
     // ========================================================================
     // FOOTER PRINCIPAL
     // ========================================================================
@@ -478,23 +479,23 @@ export class FooterComponent {
   // ========================================================================
   // SIGNALS
   // ========================================================================
-  
+
   /** Estado de suscripción al newsletter */
   readonly subscribing = signal(false);
-  
+
   /** Suscripción exitosa */
   readonly subscribeSuccess = signal(false);
-  
+
   // ========================================================================
   // PROPIEDADES
   // ========================================================================
-  
+
   /** Año actual para copyright */
   readonly currentYear = new Date().getFullYear();
-  
+
   /** Email para newsletter */
   newsletterEmail = '';
-  
+
   /** Secciones de enlaces del footer */
   readonly footerSections: FooterSection[] = [
     {
@@ -525,29 +526,29 @@ export class FooterComponent {
       ]
     },
   ];
-  
+
   // ========================================================================
   // MÉTODOS
   // ========================================================================
-  
+
   /**
    * Manejar suscripción al newsletter
    */
   async handleNewsletterSubmit(event: Event): Promise<void> {
     event.preventDefault();
-    
+
     if (!this.newsletterEmail) return;
-    
+
     this.subscribing.set(true);
-    
+
     try {
       // TODO: Implementar llamada al backend
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       console.log('Suscrito al newsletter:', this.newsletterEmail);
       this.subscribeSuccess.set(true);
       this.newsletterEmail = '';
-      
+
       // Ocultar mensaje de éxito después de 5 segundos
       setTimeout(() => {
         this.subscribeSuccess.set(false);

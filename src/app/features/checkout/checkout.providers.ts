@@ -4,8 +4,8 @@
  */
 
 import { Provider } from '@angular/core';
-import { CheckoutRepositoryPort } from './domain/checkout.repository.port';
-import { CheckoutRepositoryImpl } from './infrastructure/checkout.repository.impl';
+import { CheckoutRepositoryPort } from './domain/ports/checkout.repository.port';
+import { CheckoutRepositoryImpl } from './infrastructure/repositories/checkout.repository.impl';
 
 // Use Cases - Address
 import {
@@ -56,7 +56,7 @@ export const CHECKOUT_PROVIDERS: Provider[] = [
     provide: CheckoutRepositoryPort,
     useClass: CheckoutRepositoryImpl
   },
-  
+
   // Use Cases - Address
   GetUserAddressesUseCase,
   CreateAddressUseCase,
@@ -64,7 +64,7 @@ export const CHECKOUT_PROVIDERS: Provider[] = [
   DeleteAddressUseCase,
   SetDefaultAddressUseCase,
   GetDefaultAddressUseCase,
-  
+
   // Use Cases - Payment
   GetUserPaymentMethodsUseCase,
   CreatePaymentMethodUseCase,
@@ -73,11 +73,11 @@ export const CHECKOUT_PROVIDERS: Provider[] = [
   GetDefaultPaymentMethodUseCase,
   CreatePaymentIntentUseCase,
   ConfirmPaymentUseCase,
-  
+
   // Use Cases - Shipping
   CalculateShippingUseCase,
   GetShippingOptionsUseCase,
-  
+
   // Use Cases - Checkout
   GetCheckoutSessionUseCase,
   StartCheckoutUseCase,
@@ -87,6 +87,6 @@ export const CHECKOUT_PROVIDERS: Provider[] = [
   CreateOrderUseCase,
   CancelCheckoutUseCase,
   ValidateCheckoutUseCase
-  
+
   // Facade se registra automáticamente con providedIn: 'root'
 ];

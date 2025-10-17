@@ -5,17 +5,19 @@
 
 import { inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { OrderRepositoryPort } from '../../domain/order.repository.port';
-import { OrderDomainService } from '../../domain/order.domain.service';
-import { OrderStatus, OrderEventType } from '../../../checkout/domain/order.model';
+import { OrderRepositoryPort } from '../../domain/ports/order.repository.port';
+import { OrderDomainService } from '../../domain/services/order.domain.service';
+import { OrderStatus, OrderEventType } from '../../../checkout/domain/models/order.model';
 import {
   OrderCancellation,
   OrderReturn,
   CreateOrderCancellationDto,
   CreateOrderReturnDto,
-  CancellationStatus,
-  ReturnStatus
-} from '../../domain/order-extensions.model';
+  ProductCondition,
+  ReturnStatus,
+  OrderCondition
+} from '../../domain/models/order-extensions.model';
+import { Order } from '@stripe/stripe-js';
 
 // ========== CANCELLATION ==========
 
@@ -27,7 +29,7 @@ export class CanCancelOrderUseCase {
 
   async execute(orderId: string): Promise<{ canCancel: boolean; reason?: string }> {
     const order = await this.repository.getOrder(orderId);
-    
+
     if (!order) {
       return {
         canCancel: false,
@@ -48,13 +50,13 @@ export class RequestCancellationUseCase {
   async execute(dto: CreateOrderCancellationDto): Promise<OrderCancellation> {
     // Verificar que la orden existe y puede ser cancelada
     const order = await this.repository.getOrder(dto.orderId);
-    
+
     if (!order) {
       throw new Error('Orden no encontrada');
     }
 
     const canCancel = OrderDomainService.canCancelOrder(order);
-    
+
     if (!canCancel.canCancel) {
       throw new Error(canCancel.reason || 'No se puede cancelar esta orden');
     }
@@ -108,12 +110,12 @@ export class ProcessCancellationUseCase {
   ): Promise<void> {
     // Obtener la cancelación
     const cancellation = await this.repository.getCancellation(cancellationId);
-    
+
     if (!cancellation) {
       throw new Error('Cancelación no encontrada');
     }
 
-    if (cancellation.status !== CancellationStatus.PENDING) {
+    if (cancellation.status !== cancellation.PENDING) {
       throw new Error('Esta cancelación ya fue procesada');
     }
 
@@ -123,7 +125,7 @@ export class ProcessCancellationUseCase {
     // Si fue aprobada, actualizar estado de la orden y calcular reembolso
     if (approved) {
       const order = await this.repository.getOrder(cancellation.orderId);
-      
+
       if (order) {
         await this.repository.updateOrderStatus(cancellation.orderId, OrderStatus.CANCELLED);
 
@@ -167,7 +169,7 @@ export class CanReturnOrderUseCase {
 
   async execute(orderId: string): Promise<{ canReturn: boolean; reason?: string }> {
     const order = await this.repository.getOrder(orderId);
-    
+
     if (!order) {
       return {
         canReturn: false,
@@ -188,13 +190,13 @@ export class RequestReturnUseCase {
   async execute(dto: CreateOrderReturnDto): Promise<OrderReturn> {
     // Verificar que la orden existe y puede ser devuelta
     const order = await this.repository.getOrder(dto.orderId);
-    
+
     if (!order) {
       throw new Error('Orden no encontrada');
     }
 
     const canReturn = OrderDomainService.canReturnOrder(order);
-    
+
     if (!canReturn.canReturn) {
       throw new Error(canReturn.reason || 'No se puede devolver esta orden');
     }
@@ -212,7 +214,7 @@ export class RequestReturnUseCase {
 
     // Validar que los items existen en la orden
     for (const item of dto.items) {
-      const orderItem = order.items.find(oi => oi.id === item.orderItemId);
+      const orderItem = order.items.find((oi: { id: any; }) => oi.id === item.orderItemId);
       if (!orderItem) {
         throw new Error(`Item no encontrado en la orden: ${item.orderItemId}`);
       }
@@ -276,7 +278,7 @@ export class UpdateReturnStatusUseCase {
     notes?: string
   ): Promise<void> {
     const returnRequest = await this.repository.getReturn(returnId);
-    
+
     if (!returnRequest) {
       throw new Error('Devolución no encontrada');
     }
@@ -285,7 +287,7 @@ export class UpdateReturnStatusUseCase {
 
     // Agregar evento a la orden
     const message = this.getReturnStatusMessage(newStatus, notes);
-    
+
     const event = OrderDomainService.createOrderEvent(
       OrderEventType.NOTE_ADDED,
       OrderStatus.DELIVERED, // La orden sigue siendo delivered
@@ -303,7 +305,7 @@ export class UpdateReturnStatusUseCase {
       const refundEvent = OrderDomainService.createOrderEvent(
         OrderEventType.REFUNDED,
         OrderStatus.PARTIALLY_REFUNDED,
-        `Reembolso de devolución procesado: $${returnRequest.refundAmount.toFixed(2)} MXN`,
+        `Reembolso de devolución procesado: $${(returnRequest.refundAmount || 0).toFixed(2)} MXN`,
         {
           returnId,
           refundAmount: returnRequest.refundAmount
@@ -325,7 +327,8 @@ export class UpdateReturnStatusUseCase {
       [ReturnStatus.RECEIVED]: 'Devolución recibida',
       [ReturnStatus.INSPECTING]: 'Inspeccionando productos devueltos',
       [ReturnStatus.COMPLETED]: 'Devolución completada',
-      [ReturnStatus.REFUNDED]: 'Reembolso procesado'
+      [ReturnStatus.REFUNDED]: 'Reembolso procesado',
+      [ReturnStatus.INSPECTED]: ''
     };
 
     return messages[status];
@@ -348,26 +351,28 @@ export class CalculateReturnRefundUseCase {
     };
   }> {
     const returnRequest = await this.repository.getReturn(returnId);
-    
+
     if (!returnRequest) {
       throw new Error('Devolución no encontrada');
     }
 
     const order = await this.repository.getOrder(returnRequest.orderId);
-    
+
     if (!order) {
       throw new Error('Orden no encontrada');
     }
 
     return OrderDomainService.calculateReturnRefund(
       order,
-      returnRequest.items.map(item => ({
-        orderItemId: item.orderItemId,
+      returnRequest.items.map((item: { productId: string; quantity: number; condition: any }) => ({
+        orderItemId: item.productId,
         quantity: item.quantity,
-        condition: item.condition
-      })),
-      returnRequest.reason
-    );
+        condition: {
+          condition: item.condition // Wrapping it properly
+        } as ProductCondition
+
+
+      }));  );
   }
 }
 

@@ -4,13 +4,13 @@
  */
 
 // Domain
-export * from './domain/address.model';
-export * from './domain/payment-method.model';
-export * from './domain/shipping.model';
-export * from './domain/order.model';
-export * from './domain/checkout.model';
-export * from './domain/checkout.repository.port';
-export * from './domain/checkout.domain.service';
+export * from './domain/models/address.model';
+export * from './domain/models/payment-method.model';
+export * from './domain/models/shipping.model';
+export * from './domain/models/order.model';
+export * from './domain/models/checkout.model';
+export * from './domain/ports/checkout.repository.port';
+export * from './domain/services/checkout.domain.service';
 
 // Application - Use Cases
 export * from './application/use-cases/address-management.use-cases';
@@ -22,5 +22,5 @@ export * from './application/use-cases/checkout-process.use-cases';
 export * from './application/checkout.facade';
 
 // Infrastructure
-export * from './infrastructure/firebase-checkout.adapter';
-export * from './infrastructure/checkout.repository.impl';
+export * from './infrastructure/adapters/firebase-checkout.adapter';
+export * from './infrastructure/repositories/checkout.repository.impl';

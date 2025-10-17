@@ -37,8 +37,7 @@
             ],
             "stylePreprocessorOptions": {
               "includePaths": [
-                "src",
-                "src/styles"
+                "src"
               ]
             },
             "server": "src/main.server.ts",

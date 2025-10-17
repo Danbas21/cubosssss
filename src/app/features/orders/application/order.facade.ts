@@ -67,6 +67,8 @@ import {
   GetReturnPolicyUseCase
 } from './use-cases/order-cancellation-return.use-cases';
 
+type NewType = Date;
+
 @Injectable({ providedIn: 'root' })
 export class OrderFacade {
   // ========== USE CASES ==========
@@ -109,7 +111,9 @@ export class OrderFacade {
   private readonly currentUserId = signal<string | null>(null);
   private readonly isLoading = signal<boolean>(false);
   private readonly error = signal<string | null>(null);
-  private readonly currentFilters = signal<OrderFilters>({});
+  private readonly currentFilters = signal<OrderFilters>({
+
+  });
   private readonly currentSort = signal<{ field: OrderSortField; direction: 'asc' | 'desc' }>({
     field: OrderSortField.CREATED_AT,
     direction: 'desc'
@@ -194,7 +198,10 @@ export class OrderFacade {
     this.currentUserId.set(null);
     this.error.set(null);
     this.isLoading.set(false);
-    this.currentFilters.set({});
+    this.currentFilters.set({
+      maxAmount: undefined,
+      minAmount: undefined
+    });
   }
 
   // ========== ORDER MANAGEMENT ==========
@@ -268,7 +275,9 @@ export class OrderFacade {
   }
 
   clearFilters(): void {
-    this.currentFilters.set({});
+    this.currentFilters.set({
+
+    });
   }
 
   setSorting(field: OrderSortField, direction: 'asc' | 'desc'): void {
@@ -276,15 +285,26 @@ export class OrderFacade {
   }
 
   searchOrders(query: string): void {
-    this.setFilters({ searchQuery: query });
+    this.setFilters({
+      searchQuery: query,
+
+    });
   }
 
   filterByStatus(statuses: OrderStatus[]): void {
-    this.setFilters({ status: statuses });
+    this.setFilters({
+      status: statuses,
+      maxAmount: undefined,
+      minAmount: undefined
+    });
   }
 
-  filterByDateRange(from: Date, to: Date): void {
-    this.setFilters({ dateFrom: from, dateTo: to });
+  filterByDateRange(from: Date, to: NewType): void {
+    this.setFilters({
+      dateFrom: from, dateTo: to,
+      maxAmount: undefined,
+      minAmount: undefined
+    });
   }
 
   // ========== TRACKING ==========

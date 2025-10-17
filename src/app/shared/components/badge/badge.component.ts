@@ -69,8 +69,8 @@ export type BadgeSize = 'sm' | 'md' | 'lg';
     </span>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
+       @use 'styles/tokens' as *;
+       @use 'styles/mixins' as *;
     
     :host {
       display: inline-flex;
@@ -383,78 +383,78 @@ export class BadgeComponent {
   // ========================================================================
   // INPUTS
   // ========================================================================
-  
+
   /** Variante del badge */
   variant = input<BadgeVariant>('primary');
-  
+
   /** Tamaño del badge */
   size = input<BadgeSize>('md');
-  
+
   /** Mostrar solo como punto (dot indicator) */
   dot = input<boolean>(false);
-  
+
   /** Icono a mostrar */
   icon = input<string>('');
-  
+
   /** Permite remover el badge */
   removable = input<boolean>(false);
-  
+
   /** Estilo outlined (borde) */
   outlined = input<boolean>(false);
-  
+
   /** Estilo pill (más redondeado) */
   pill = input<boolean>(false);
-  
+
   /** Animación pulsante */
   pulse = input<boolean>(false);
-  
+
   /** Es clickeable */
   clickable = input<boolean>(false);
-  
+
   // ========================================================================
   // COMPUTED SIGNALS
   // ========================================================================
-  
+
   /**
    * Clases CSS del badge
    */
   badgeClasses = computed(() => {
     const classes = ['badge'];
-    
+
     // Variante
     classes.push(`badge-${this.variant()}`);
-    
+
     // Tamaño
     classes.push(`badge-${this.size()}`);
-    
+
     // Modificadores
     if (this.dot()) {
       classes.push('badge-dot');
     }
-    
+
     if (this.outlined()) {
       classes.push('badge-outlined');
     }
-    
+
     if (this.pill()) {
       classes.push('badge-pill');
     }
-    
+
     if (this.pulse()) {
       classes.push('badge-pulse');
     }
-    
+
     if (this.clickable()) {
       classes.push('badge-clickable');
     }
-    
+
     return classes.join(' ');
   });
-  
+
   // ========================================================================
   // MÉTODOS
   // ========================================================================
-  
+
   /**
    * Manejar remoción del badge
    */

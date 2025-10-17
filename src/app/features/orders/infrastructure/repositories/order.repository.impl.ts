@@ -6,8 +6,8 @@
 
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { OrderRepositoryPort } from '../domain/order.repository.port';
-import { Order, CreateOrderDto, OrderStatus } from '../../checkout/domain/order.model';
+import { OrderRepositoryPort } from '../../domain/ports/order.repository.port';
+import { Order, CreateOrderDto, OrderStatus } from '../../domain/models/order.model';
 import {
   OrderTracking,
   OrderCancellation,
@@ -19,15 +19,15 @@ import {
   CreateOrderCancellationDto,
   CreateOrderReturnDto,
   UpdateTrackingDto
-} from '../domain/order-extensions.model';
-import { OrderDomainService } from '../domain/order.domain.service';
+} from '../../domain/models/order-extensions.model';
+import { OrderDomainService } from '../../domain/services/order.domain.service';
 import {
   FirebaseOrderAdapter,
   OrderDoc,
   OrderTrackingDoc,
   OrderCancellationDoc,
   OrderReturnDoc
-} from './firebase-order.adapter';
+} from '../adapters/firebase-order.adapter';
 import { Timestamp } from '@angular/fire/firestore';
 
 @Injectable({ providedIn: 'root' })
@@ -37,8 +37,8 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
   // ========== ORDER OPERATIONS ==========
 
   async createOrder(dto: CreateOrderDto): Promise<Order> {
-    // Generar número de orden
-    const orderNumber = OrderDomainService.generateOrderNumber();
+    // Generar número de orden único (en lugar de un resumen de orden)
+    const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
     // Construir documento de orden
     const orderDoc: Omit<OrderDoc, 'id'> = {
@@ -102,24 +102,24 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
 
         // Filtrar por fecha
         if (filters.dateFrom) {
-          filtered = filtered.filter(o => 
+          filtered = filtered.filter(o =>
             o.createdAt >= filters.dateFrom!
           );
         }
         if (filters.dateTo) {
-          filtered = filtered.filter(o => 
+          filtered = filtered.filter(o =>
             o.createdAt <= filters.dateTo!
           );
         }
 
         // Filtrar por monto
         if (filters.minAmount !== undefined) {
-          filtered = filtered.filter(o => 
+          filtered = filtered.filter(o =>
             o.totals.total >= filters.minAmount!
           );
         }
         if (filters.maxAmount !== undefined) {
-          filtered = filtered.filter(o => 
+          filtered = filtered.filter(o =>
             o.totals.total <= filters.maxAmount!
           );
         }
@@ -139,19 +139,16 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
           let bValue: any;
 
           switch (sort.field) {
-            case 'CREATED_AT':
+            case 'createdAt':
               aValue = a.createdAt.getTime();
               bValue = b.createdAt.getTime();
               break;
-            case 'TOTAL':
+            case 'total':
               aValue = a.totals.total;
               bValue = b.totals.total;
               break;
-            case 'ORDER_NUMBER':
-              aValue = a.orderNumber;
-              bValue = b.orderNumber;
-              break;
-            case 'STATUS':
+
+            case 'status':
               aValue = a.status;
               bValue = b.status;
               break;
@@ -195,6 +192,9 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
       estimatedDelivery: Timestamp.now(), // TODO: Calcular fecha estimada
       currentLocation: dto.location,
       checkpoints: [] // TODO: Agregar checkpoint
+      ,
+      id: '',
+      userId: ''
     };
 
     await this.adapter.upsertTracking(tracking);
@@ -214,7 +214,8 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
       requestedBy: '', // TODO: Get from auth
       reason: dto.reason,
       notes: dto.notes,
-      status: 'PENDING'
+      status: 'PENDING',
+      id: ''
     };
 
     const created = await this.adapter.createCancellation(cancellationDoc);
@@ -277,7 +278,7 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
     // 2. Verificar disponibilidad de productos
     // 3. Agregar al carrito
     console.log('[OrderRepository] Reorder (stub)');
-    
+
     return {
       success: true,
       cartId: 'cart_123',
@@ -305,7 +306,7 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
       totalOrders,
       totalSpent,
       averageOrderValue,
-      ordersByStatus,
+
       mostOrderedProducts: []
     };
   }
@@ -363,25 +364,33 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
 
   private mapToTracking(doc: OrderTrackingDoc): OrderTracking {
     return {
+      id: doc.id || '',              // ← AGREGAR
+      userId: doc.userId || '',      // ← AGREGAR
+      PENDING: false,
       orderId: doc.orderId,
       trackingNumber: doc.trackingNumber,
       carrier: doc.carrier as any,
-      currentStatus: doc.currentStatus as any,
+      status: doc.currentStatus as any,  // Using 'status' instead of 'currentStatus'
       estimatedDelivery: this.timestampToDate(doc.estimatedDelivery),
-      currentLocation: doc.currentLocation,
-      checkpoints: doc.checkpoints || [],
-      lastUpdated: this.timestampToDate(doc.lastUpdated)
+      currentLocation: doc.currentLocation || '',
+      checkpoints: (doc.checkpoints || []) as any[],
+      lastUpdated: this.timestampToDate(doc.lastUpdated),
+      lastUpdate: this.timestampToDate(doc.lastUpdated), // Adding lastUpdate property
+      events: doc.checkpoints || [] // Using checkpoints as events
     };
   }
 
   private mapToCancellation(doc: OrderCancellationDoc): OrderCancellation {
     return {
+      id: doc.id, // Add the id property from the document
       orderId: doc.orderId,
-      requestedAt: this.timestampToDate(doc.requestedAt),
+      userId: doc.requestedBy || '', // Using requestedBy as userId or empty string
+      requestDate: this.timestampToDate(doc.requestedAt),
       requestedBy: doc.requestedBy,
       reason: doc.reason as any,
       notes: doc.notes,
       status: doc.status as any,
+      PENDING: 'PENDING', // Adding the PENDING property
       processedAt: doc.processedAt ? this.timestampToDate(doc.processedAt) : undefined,
       refundAmount: doc.refundAmount,
       refundedAt: doc.refundedAt ? this.timestampToDate(doc.refundedAt) : undefined
@@ -391,6 +400,7 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
   private mapToReturn(doc: OrderReturnDoc): OrderReturn {
     return {
       id: doc.id,
+      requestedAt: this.timestampToDate(doc.requestedAt),
       orderId: doc.orderId,
       userId: doc.userId,
       items: doc.items,
@@ -398,7 +408,7 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
       notes: doc.notes,
       photos: doc.photos,
       status: doc.status as any,
-      requestedAt: this.timestampToDate(doc.requestedAt),
+      requestDate: this.timestampToDate(doc.requestedAt),
       approvedAt: doc.approvedAt ? this.timestampToDate(doc.approvedAt) : undefined,
       rejectedAt: doc.rejectedAt ? this.timestampToDate(doc.rejectedAt) : undefined,
       completedAt: doc.completedAt ? this.timestampToDate(doc.completedAt) : undefined,

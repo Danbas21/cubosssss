@@ -269,9 +269,8 @@ interface User {
     </div>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
-    
+     @use 'styles/tokens' as *;
+     @use 'styles/mixins' as *;
     // ========================================================================
     // PAGE LAYOUT
     // ========================================================================
@@ -540,59 +539,59 @@ export class ProfileComponent implements OnInit {
   // ========================================================================
   // DEPENDENCIES
   // ========================================================================
-  
+
   private readonly fb = inject(FormBuilder);
   private readonly toast = inject(ToastService);
-  
+
   // ========================================================================
   // SIGNALS
   // ========================================================================
-  
+
   /** Usuario actual */
   readonly user = signal<User | null>(null);
-  
+
   /** Estado de actualización */
   readonly isUpdating = signal(false);
-  
+
   /** Estado de cambio de contraseña */
   readonly isChangingPassword = signal(false);
-  
+
   /** Estadísticas */
   readonly orderCount = signal(0);
   readonly wishlistCount = signal(0);
   readonly reviewCount = signal(0);
-  
+
   // ========================================================================
   // FORMS
   // ========================================================================
-  
+
   /** Formulario de perfil */
   readonly profileForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
     phone: ['', [Validators.pattern(/^[0-9]{10}$/)]]
   });
-  
+
   /** Formulario de contraseña */
   readonly passwordForm: FormGroup = this.fb.group({
     currentPassword: ['', [Validators.required]],
     newPassword: ['', [Validators.required, Validators.minLength(8)]],
     confirmNewPassword: ['', [Validators.required]]
   });
-  
+
   // ========================================================================
   // LIFECYCLE
   // ========================================================================
-  
+
   ngOnInit(): void {
     this.loadUserData();
     this.loadStats();
   }
-  
+
   // ========================================================================
   // MÉTODOS
   // ========================================================================
-  
+
   /**
    * Cargar datos del usuario
    */
@@ -600,7 +599,7 @@ export class ProfileComponent implements OnInit {
     try {
       // TODO: Cargar desde AuthFacade
       // const user = await this.authFacade.getCurrentUser();
-      
+
       // Simulación
       const mockUser: User = {
         id: '123',
@@ -611,22 +610,22 @@ export class ProfileComponent implements OnInit {
         createdAt: new Date(),
         emailVerified: true
       };
-      
+
       this.user.set(mockUser);
-      
+
       // Llenar formulario
       this.profileForm.patchValue({
         name: mockUser.name,
         email: mockUser.email,
         phone: mockUser.phone
       });
-      
+
     } catch (error) {
       console.error('Error al cargar usuario:', error);
       this.toast.error('Error al cargar los datos del usuario');
     }
   }
-  
+
   /**
    * Cargar estadísticas
    */
@@ -640,26 +639,26 @@ export class ProfileComponent implements OnInit {
       console.error('Error al cargar estadísticas:', error);
     }
   }
-  
+
   /**
    * Actualizar perfil
    */
   async onUpdateProfile(): Promise<void> {
     if (this.profileForm.invalid) return;
-    
+
     this.isUpdating.set(true);
-    
+
     try {
       const { name, phone } = this.profileForm.value;
-      
+
       // TODO: Actualizar con AuthFacade
       // await this.authFacade.updateProfile({ name, phone });
-      
+
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       this.toast.saved('Perfil');
       this.profileForm.markAsPristine();
-      
+
     } catch (error) {
       console.error('Error al actualizar perfil:', error);
       this.toast.error('Error al guardar los cambios');
@@ -667,33 +666,33 @@ export class ProfileComponent implements OnInit {
       this.isUpdating.set(false);
     }
   }
-  
+
   /**
    * Cambiar contraseña
    */
   async onChangePassword(): Promise<void> {
     if (this.passwordForm.invalid) return;
-    
+
     const { newPassword, confirmNewPassword } = this.passwordForm.value;
-    
+
     if (newPassword !== confirmNewPassword) {
       this.toast.validationError('Las contraseñas no coinciden');
       return;
     }
-    
+
     this.isChangingPassword.set(true);
-    
+
     try {
       const { currentPassword, newPassword } = this.passwordForm.value;
-      
+
       // TODO: Cambiar contraseña con AuthFacade
       // await this.authFacade.changePassword(currentPassword, newPassword);
-      
+
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       this.toast.success('Contraseña actualizada correctamente');
       this.passwordForm.reset();
-      
+
     } catch (error: any) {
       console.error('Error al cambiar contraseña:', error);
       this.toast.error(error.message || 'Error al cambiar la contraseña');
@@ -701,7 +700,7 @@ export class ProfileComponent implements OnInit {
       this.isChangingPassword.set(false);
     }
   }
-  
+
   /**
    * Resetear formulario de perfil
    */
@@ -712,34 +711,34 @@ export class ProfileComponent implements OnInit {
       phone: this.user()?.phone
     });
   }
-  
+
   /**
    * Obtener error de campo
    */
   getFieldError(fieldName: string, form: FormGroup): string {
     const control = form.get(fieldName);
-    
+
     if (!control || !control.errors || !control.touched) {
       return '';
     }
-    
+
     if (control.errors['required']) {
       return 'Este campo es requerido';
     }
-    
+
     if (control.errors['email']) {
       return 'Email inválido';
     }
-    
+
     if (control.errors['minlength']) {
       const minLength = control.errors['minlength'].requiredLength;
       return `Mínimo ${minLength} caracteres`;
     }
-    
+
     if (control.errors['pattern']) {
       return 'Formato inválido';
     }
-    
+
     return 'Campo inválido';
   }
 }

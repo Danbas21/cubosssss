@@ -9,12 +9,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 
 // Domain
-import { Address, CreateAddressDto, UpdateAddressDto } from '../domain/address.model';
-import { PaymentMethod, CreatePaymentMethodDto } from '../domain/payment-method.model';
-import { ShippingCalculation } from '../domain/shipping.model';
-import { CheckoutSession, CheckoutStep, CheckoutProgress } from '../domain/checkout.model';
-import { Order } from '../domain/order.model';
-import { CheckoutDomainService } from '../domain/checkout.domain.service';
+import { Address, CreateAddressDto, UpdateAddressDto } from '../domain/models/address.model';
+import { PaymentMethod, CreatePaymentMethodDto } from '../domain/models/payment-method.model';
+import { ShippingCalculation } from '../domain/models/shipping.model';
+import { CheckoutSession, CheckoutStep, CheckoutProgress } from '../domain/models/checkout.model';
+import { Order } from '../domain/models/order.model';
+import { CheckoutDomainService } from '../domain/services/checkout.domain.service';
 
 // Use Cases - Address
 import {
@@ -58,7 +58,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class CheckoutFacade {
   // ========== USE CASES ==========
-  
+
   // Address
   private readonly getUserAddressesUC = inject(GetUserAddressesUseCase);
   private readonly createAddressUC = inject(CreateAddressUseCase);
@@ -66,7 +66,7 @@ export class CheckoutFacade {
   private readonly deleteAddressUC = inject(DeleteAddressUseCase);
   private readonly setDefaultAddressUC = inject(SetDefaultAddressUseCase);
   private readonly getDefaultAddressUC = inject(GetDefaultAddressUseCase);
-  
+
   // Payment
   private readonly getUserPaymentMethodsUC = inject(GetUserPaymentMethodsUseCase);
   private readonly createPaymentMethodUC = inject(CreatePaymentMethodUseCase);
@@ -75,11 +75,11 @@ export class CheckoutFacade {
   private readonly getDefaultPaymentMethodUC = inject(GetDefaultPaymentMethodUseCase);
   private readonly createPaymentIntentUC = inject(CreatePaymentIntentUseCase);
   private readonly confirmPaymentUC = inject(ConfirmPaymentUseCase);
-  
+
   // Shipping
   private readonly calculateShippingUC = inject(CalculateShippingUseCase);
   private readonly getShippingOptionsUC = inject(GetShippingOptionsUseCase);
-  
+
   // Checkout
   private readonly getCheckoutSessionUC = inject(GetCheckoutSessionUseCase);
   private readonly startCheckoutUC = inject(StartCheckoutUseCase);
@@ -91,7 +91,7 @@ export class CheckoutFacade {
   private readonly validateCheckoutUC = inject(ValidateCheckoutUseCase);
 
   // ========== STATE - SIGNALS ==========
-  
+
   private readonly currentUserId = signal<string | null>(null);
   private readonly isLoading = signal<boolean>(false);
   private readonly error = signal<string | null>(null);
@@ -126,16 +126,16 @@ export class CheckoutFacade {
   );
 
   // ========== COMPUTED SIGNALS ==========
-  
+
   // Addresses
   readonly hasAddresses = computed(() => this.addresses().length > 0);
-  readonly defaultAddress = computed(() => 
+  readonly defaultAddress = computed(() =>
     this.addresses().find(a => a.isDefault) || null
   );
 
   // Payment Methods
   readonly hasPaymentMethods = computed(() => this.paymentMethods().length > 0);
-  readonly defaultPaymentMethod = computed(() => 
+  readonly defaultPaymentMethod = computed(() =>
     this.paymentMethods().find(pm => pm.isDefault) || null
   );
 
@@ -147,7 +147,7 @@ export class CheckoutFacade {
   readonly orderSummary = computed(() => this.checkoutSession()?.orderSummary);
   readonly canProceed = computed(() => this.checkoutSession()?.canProceed ?? false);
   readonly validations = computed(() => this.checkoutSession()?.validations);
-  
+
   readonly progress = computed((): CheckoutProgress | null => {
     const session = this.checkoutSession();
     return session ? CheckoutDomainService.calculateProgress(session) : null;
@@ -452,7 +452,7 @@ export class CheckoutFacade {
   }
 
   // ========== GETTERS ==========
-  
+
   getLoadingState = () => this.isLoading();
   getError = () => this.error();
   getCurrentUserId = () => this.currentUserId();

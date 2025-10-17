@@ -188,12 +188,14 @@ export class CheckoutRepositoryImpl extends CheckoutRepositoryPort {
     // TODO: Implementar integración real con Stripe/PayPal
     console.log('[CheckoutRepository] Payment intent creation (stub)');
 
-    // Assuming PaymentIntentStatus has 'created' or 'processing' as valid values
+    // Use the correct values from PaymentIntentStatus enum
+    const { PaymentIntentStatus } = require('../../domain/models/payment-method.model');
+
     return {
       id: `pi_${Date.now()}`,
       amount,
       currency: 'MXN',
-      status: 'requires_confirmation',
+      status: paymentMethodId ? PaymentIntentStatus.PROCESSING : PaymentIntentStatus.PENDING,
       // Using a standard payment status used by providers like Stripe
       paymentMethodId,
       metadata,
@@ -335,9 +337,11 @@ export class CheckoutRepositoryImpl extends CheckoutRepositoryPort {
       id: `checkout_${Date.now()}`,
       userId,
       cartId,
+
       currentStep: CheckoutStep.SHIPPING,
       completedSteps: [],
       canProceed: false,
+      shippingAddress: null,
       orderSummary: {
         itemsCount: 0,
         itemsQuantity: 0,
@@ -351,7 +355,7 @@ export class CheckoutRepositoryImpl extends CheckoutRepositoryPort {
         total: 0,
         currency: 'MXN',
         hasDiscounts: false,
-        qualifiesForFreeShipping: false
+        qualifiesForFreeShipping: false,
       },
       validations: {
         hasValidCart: false,

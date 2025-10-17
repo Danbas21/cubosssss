@@ -209,8 +209,8 @@ import { ToastService } from '../../../../../core/services/toast.service';
     </div>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
+           @use 'styles/tokens' as *;
+           @use 'styles/mixins' as *;
     
     // ========================================================================
     // PAGE LAYOUT
@@ -492,31 +492,31 @@ export class RegisterComponent {
   // ========================================================================
   // DEPENDENCIES
   // ========================================================================
-  
+
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  
+
   // ========================================================================
   // SIGNALS
   // ========================================================================
-  
+
   /** Estado de carga */
   readonly isLoading = signal(false);
-  
+
   /** Mensaje de error */
   readonly errorMessage = signal('');
-  
+
   /** Fortaleza de la contraseña */
   readonly passwordStrength = signal<'weak' | 'medium' | 'strong'>('weak');
-  
+
   /** Texto de fortaleza de contraseña */
   readonly passwordStrengthText = signal('Débil');
-  
+
   // ========================================================================
   // FORM
   // ========================================================================
-  
+
   /** Formulario de registro */
   readonly registerForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
@@ -528,22 +528,22 @@ export class RegisterComponent {
   }, {
     validators: [this.passwordMatchValidator]
   });
-  
+
   // ========================================================================
   // LIFECYCLE
   // ========================================================================
-  
+
   constructor() {
     // Observar cambios en la contraseña para calcular fortaleza
     this.registerForm.get('password')?.valueChanges.subscribe(password => {
       this.calculatePasswordStrength(password);
     });
   }
-  
+
   // ========================================================================
   // MÉTODOS
   // ========================================================================
-  
+
   /**
    * Manejar submit del formulario
    */
@@ -552,24 +552,24 @@ export class RegisterComponent {
       this.registerForm.markAllAsTouched();
       return;
     }
-    
+
     this.isLoading.set(true);
     this.errorMessage.set('');
-    
+
     try {
       const { name, email, password, subscribeNewsletter } = this.registerForm.value;
-      
+
       // TODO: Llamar al AuthFacade para registro
       // await this.authFacade.register(name, email, password, subscribeNewsletter);
-      
+
       // Simulación
       await new Promise(resolve => setTimeout(resolve, 2000));
-      
+
       console.log('Registro exitoso:', { name, email, subscribeNewsletter });
-      
+
       this.toast.success('Cuenta creada exitosamente');
       this.router.navigate(['/auth/login']);
-      
+
     } catch (error: any) {
       console.error('Error en registro:', error);
       this.errorMessage.set(
@@ -580,21 +580,21 @@ export class RegisterComponent {
       this.isLoading.set(false);
     }
   }
-  
+
   /**
    * Registro con Google
    */
   async registerWithGoogle(): Promise<void> {
     this.isLoading.set(true);
     this.errorMessage.set('');
-    
+
     try {
       // TODO: Implementar registro con Google
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       console.log('Registro con Google');
       this.toast.success('Registrando con Google...');
-      
+
     } catch (error: any) {
       console.error('Error en registro con Google:', error);
       this.errorMessage.set('Error al registrarse con Google');
@@ -603,21 +603,21 @@ export class RegisterComponent {
       this.isLoading.set(false);
     }
   }
-  
+
   /**
    * Registro con Facebook
    */
   async registerWithFacebook(): Promise<void> {
     this.isLoading.set(true);
     this.errorMessage.set('');
-    
+
     try {
       // TODO: Implementar registro con Facebook
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       console.log('Registro con Facebook');
       this.toast.success('Registrando con Facebook...');
-      
+
     } catch (error: any) {
       console.error('Error en registro con Facebook:', error);
       this.errorMessage.set('Error al registrarse con Facebook');
@@ -626,41 +626,41 @@ export class RegisterComponent {
       this.isLoading.set(false);
     }
   }
-  
+
   /**
    * Obtener mensaje de error de un campo
    */
   getFieldError(fieldName: string): string {
     const control = this.registerForm.get(fieldName);
-    
+
     if (!control || !control.errors || !control.touched) {
       return '';
     }
-    
+
     if (control.errors['required']) {
       return 'Este campo es requerido';
     }
-    
+
     if (control.errors['email']) {
       return 'Email inválido';
     }
-    
+
     if (control.errors['minlength']) {
       const minLength = control.errors['minlength'].requiredLength;
       return `Mínimo ${minLength} caracteres`;
     }
-    
+
     if (control.errors['passwordMismatch']) {
       return 'Las contraseñas no coinciden';
     }
-    
+
     if (control.errors['requiredTrue']) {
       return 'Debes aceptar los términos y condiciones';
     }
-    
+
     return 'Campo inválido';
   }
-  
+
   /**
    * Calcular fortaleza de la contraseña
    */
@@ -670,22 +670,22 @@ export class RegisterComponent {
       this.passwordStrengthText.set('Débil');
       return;
     }
-    
+
     let strength = 0;
-    
+
     // Longitud
     if (password.length >= 8) strength++;
     if (password.length >= 12) strength++;
-    
+
     // Tiene números
     if (/\d/.test(password)) strength++;
-    
+
     // Tiene minúsculas y mayúsculas
     if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
-    
+
     // Tiene caracteres especiales
     if (/[^a-zA-Z0-9]/.test(password)) strength++;
-    
+
     // Determinar nivel
     if (strength <= 2) {
       this.passwordStrength.set('weak');
@@ -698,22 +698,22 @@ export class RegisterComponent {
       this.passwordStrengthText.set('Fuerte');
     }
   }
-  
+
   /**
    * Validador personalizado para contraseñas coincidentes
    */
   private passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
     const password = control.get('password');
     const confirmPassword = control.get('confirmPassword');
-    
+
     if (!password || !confirmPassword) {
       return null;
     }
-    
+
     if (confirmPassword.value === '') {
       return null;
     }
-    
+
     if (password.value !== confirmPassword.value) {
       confirmPassword.setErrors({ ...confirmPassword.errors, passwordMismatch: true });
       return { passwordMismatch: true };
@@ -726,7 +726,7 @@ export class RegisterComponent {
         }
       }
     }
-    
+
     return null;
   }
 }

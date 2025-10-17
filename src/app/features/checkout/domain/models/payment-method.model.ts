@@ -2,7 +2,7 @@
  * Modelo de dominio: PaymentMethod
  * Representa un método de pago del usuario
  */
-export type PaymentIntentStatus = 'created' | 'processing' | 'succeeded' | 'canceled' | 'failed' | 'requires_confirmation';
+
 
 export interface PaymentMethod {
   readonly id: string;

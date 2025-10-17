@@ -26,6 +26,7 @@ import {
   getCouponValidationError,
   formatCouponValue,
   normalizeCouponCode,
+  Coupon,
 } from '../models/coupon.model';
 
 @Injectable({

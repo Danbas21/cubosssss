@@ -169,8 +169,8 @@ export class CatalogRepositoryImpl extends CatalogRepositoryPort {
 
     products.forEach(product => {
       brands.add(product.brand);
-      
-      product.variants.forEach(variant => {
+
+      product.variants.forEach((variant: { size: string; color: string; }) => {
         if (variant.size) sizes.add(variant.size);
         if (variant.color) colors.add(variant.color);
       });

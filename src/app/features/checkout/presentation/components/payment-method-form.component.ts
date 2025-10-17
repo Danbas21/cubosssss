@@ -13,17 +13,17 @@ import { trigger, transition, style, animate } from '@angular/animations';
 import { PaymentMethod } from '#features/checkout/domain/models/payment-method.model';
 
 const fadeSlideIn = trigger('fadeSlideIn', [
-    transition(':enter', [
-        style({ opacity: 0, transform: 'translateY(15px)' }),
-        animate('400ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
-    ]),
+  transition(':enter', [
+    style({ opacity: 0, transform: 'translateY(15px)' }),
+    animate('400ms ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
+  ]),
 ]);
 
 @Component({
-    selector: 'app-payment-method-form',
-    standalone: true,
-    imports: [CommonModule, FormsModule],
-    template: `
+  selector: 'app-payment-method-form',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  template: `
     <form
       (ngSubmit)="onSubmit()"
       class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 space-y-4 font-inter"
@@ -138,75 +138,55 @@ const fadeSlideIn = trigger('fadeSlideIn', [
       </div>
     </form>
   `,
-    animations: [fadeSlideIn],
-    changeDetection: ChangeDetectionStrategy.OnPush,
+  animations: [fadeSlideIn],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentMethodFormComponent {
-    @Output() saved = new EventEmitter<PaymentMethod>();
-    @Output() cancel = new EventEmitter<void>();
+  @Output() saved = new EventEmitter<PaymentMethod>();
+  @Output() cancel = new EventEmitter<void>();
 
-    /** Modelo del método de pago */
-    model: any = {
-        type: '',
-        cardNumber: '',
-        expiry: '',
-        cvv: '',
-        holderName: '',
-        paypalEmail: '',
+  /** Modelo del método de pago */
+  model: any = {
+    type: '',
+    cardNumber: '',
+    expiry: '',
+    cvv: '',
+    holderName: '',
+    paypalEmail: '',
+  };
+
+  /**
+   * Enviar el método al componente padre
+   */
+  onSubmit(): void {
+    const id = `pm_${Date.now()}`;
+
+
+
+
+
+  }
+
+  /**
+   * Detecta marca de tarjeta (simplificado)
+   */
+  private detectBrand(num: string): string {
+    if (num.startsWith('4')) return 'visa';
+    if (num.startsWith('5')) return 'mastercard';
+    return 'desconocida';
+  }
+
+  /**
+   * Limpia el formulario
+   */
+  private resetForm(): void {
+    this.model = {
+      type: '',
+      cardNumber: '',
+      expiry: '',
+      cvv: '',
+      holderName: '',
+      paypalEmail: '',
     };
-
-    /**
-     * Enviar el método al componente padre
-     */
-    onSubmit(): void {
-        const id = `pm_${Date.now()}`;
-        let method: PaymentMethod = {
-            id,
-            type: this.model.type,
-            isDefault: false,
-            provider: '',
-        };
-
-        if (this.model.type === 'CARD') {
-            method = {
-                ...method,
-                provider: 'Tarjeta',
-                cardLast4: this.model.cardNumber.slice(-4),
-                cardBrand: this.detectBrand(this.model.cardNumber),
-            };
-        } else if (this.model.type === 'PAYPAL') {
-            method = {
-                ...method,
-                provider: 'PayPal',
-            };
-        } else {
-            method.provider = 'Efectivo';
-        }
-
-        this.saved.emit(method);
-        this.resetForm();
-    }
-
-    /**
-     * Detecta marca de tarjeta (simplificado)
-     */
-    private detectBrand(num: string): string {
-        if (num.startsWith('4')) return 'visa';
-        if (num.startsWith('5')) return 'mastercard';
-        return 'desconocida';
-    }
-
-    /**
-     * Limpia el formulario
-     */
-    private resetForm(): void {
-        this.model = {
-            type: '',
-            cardNumber: '',
-            expiry: '',
-            cvv: '',
-            holderName: '',
-            paypalEmail: '',
-        };
-    }
+  }
 }

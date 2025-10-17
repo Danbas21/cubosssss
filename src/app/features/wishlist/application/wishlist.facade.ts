@@ -6,19 +6,19 @@
 
 import { Injectable, inject, signal, computed, effect } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { 
-  Wishlist, 
-  WishlistSummary, 
+import {
+  Wishlist,
+  WishlistSummary,
   WishlistSettings,
   ShareWishlistDto,
   WishlistAlert
-} from '../domain/wishlist.model';
-import { 
-  WishlistItem, 
-  CreateWishlistItemDto, 
-  UpdateWishlistItemDto 
-} from '../domain/wishlist-item.model';
-import { WishlistDomainService } from '../domain/wishlist.domain.service';
+} from '../domain/models/wishlist.model';
+import {
+  WishlistItem,
+  CreateWishlistItemDto,
+  UpdateWishlistItemDto
+} from '../domain/models/wishlist-item.model';
+import { WishlistDomainService } from '../domain/services/wishlist.domain.service';
 
 // Use Cases
 import { AddToWishlistUseCase } from './use-cases/add-to-wishlist.use-case';
@@ -38,9 +38,19 @@ import {
   MarkAlertAsReadUseCase,
   MarkAllAlertsAsReadUseCase
 } from './use-cases/wishlist-advanced.use-cases';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class WishlistFacade {
+  formatPrice(value: number): string | PromiseLike<string> {
+    throw new Error('Method not implemented.');
+  }
+  addItem(productId: string, variantId: string | null) {
+    throw new Error('Method not implemented.');
+  }
+  removeItem(productId: string) {
+    throw new Error('Method not implemented.');
+  }
   // Use Cases
   private readonly addToWishlistUC = inject(AddToWishlistUseCase);
   private readonly removeFromWishlistUC = inject(RemoveFromWishlistUseCase);
@@ -82,13 +92,13 @@ export class WishlistFacade {
   });
 
   // Items filtrados
-  readonly availableItems = computed(() => 
-    WishlistDomainService.filterByAvailability(this.items(), true)
+  readonly availableItems = computed(() =>
+    WishlistDomainService.filterByAvailability([...this.items()], true)
   );
-  readonly itemsWithPriceDrops = computed(() => 
-    WishlistDomainService.filterByPriceDrops(this.items())
+  readonly itemsWithPriceDrops = computed(() =>
+    WishlistDomainService.filterByPriceDrops([...this.items()])
   );
-  readonly sortedItems = computed(() => 
+  readonly sortedItems = computed(() =>
     WishlistDomainService.sortItems([...this.items()])
   );
 

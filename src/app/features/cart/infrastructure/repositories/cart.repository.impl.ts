@@ -9,7 +9,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { Observable, of, switchMap } from 'rxjs';
-
+import { Coupon } from '../../domain/models/coupon.model';
 import { CartRepositoryPort } from '../../domain/ports/cart.repository.port';
 import {
   Cart,
@@ -27,6 +27,7 @@ import {
 import { FirebaseCartAdapter } from '../adapters/firebase-cart.adapter';
 import { LocalCartAdapter } from '../adapters/local-cart.adapter';
 import { CartItem } from '../../domain/models/cart-item.model';
+
 
 /**
  * Implementación del repositorio de carrito

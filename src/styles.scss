@@ -4,23 +4,24 @@
 // Estilos globales, reset CSS y clases utilitarias
 // ============================================================================
 
-@import 'tokens';
-@import 'mixins';
-@import 'theme';
 
-// ============================================================================
-// RESET CSS MODERNO
-// ============================================================================
 
-*,
-*::before,
-*::after {
+@use 'styles/tokens' as *;
+@use 'styles/mixins' as *;
+@use 'styles/theme';
+
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+/* Reset básico */
+*, *::before, *::after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
-html {
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

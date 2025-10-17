@@ -3,13 +3,13 @@
  * Contiene la lógica de negocio pura de Wishlist
  */
 
-import { 
-  Wishlist, 
-  WishlistError, 
+import {
+  Wishlist,
+  WishlistError,
   WishlistErrorCode,
-  WishlistSummary 
-} from './wishlist.model';
-import { WishlistItem, CreateWishlistItemDto } from './wishlist-item.model';
+  WishlistSummary
+} from '../models/wishlist.model';
+import { WishlistItem, CreateWishlistItemDto, WishlistPriority } from '../models/wishlist-item.model';
 
 export class WishlistDomainService {
   private static readonly MAX_WISHLIST_ITEMS = 100;
@@ -19,8 +19,8 @@ export class WishlistDomainService {
    * Valida si se puede agregar un item a la wishlist
    */
   static validateAddItem(
-    wishlist: Wishlist, 
-    productId: string, 
+    wishlist: Wishlist,
+    productId: string,
     variantId?: string
   ): void {
     // Verificar límite de items
@@ -45,8 +45,8 @@ export class WishlistDomainService {
    * Verifica si un producto/variante está en la wishlist
    */
   static isItemInWishlist(
-    wishlist: Wishlist, 
-    productId: string, 
+    wishlist: Wishlist,
+    productId: string,
     variantId?: string
   ): boolean {
     return wishlist.items.some(item => {
@@ -106,8 +106,8 @@ export class WishlistDomainService {
       itemsWithPriceDrops: wishlist.stats.itemsWithPriceDrops,
       itemsOutOfStock: wishlist.stats.itemsOutOfStock,
       totalSavings: wishlist.stats.totalSavings,
-      hasUnreadAlerts: wishlist.stats.itemsWithPriceDrops > 0 || 
-                       wishlist.stats.itemsOutOfStock > 0
+      hasUnreadAlerts: wishlist.stats.itemsWithPriceDrops > 0 ||
+        wishlist.stats.itemsOutOfStock > 0
     };
   }
 
@@ -129,7 +129,7 @@ export class WishlistDomainService {
    * Determina si un item debe generar una alerta de stock
    */
   static shouldAlertStockChange(
-    item: WishlistItem, 
+    item: WishlistItem,
     previousStock: number
   ): boolean {
     if (!item.stockAlertEnabled) {
@@ -144,7 +144,7 @@ export class WishlistDomainService {
    * Calcula el cambio de precio
    */
   static calculatePriceChange(
-    originalPrice: number, 
+    originalPrice: number,
     currentPrice: number
   ): number {
     return ((currentPrice - originalPrice) / originalPrice) * 100;
@@ -187,7 +187,7 @@ export class WishlistDomainService {
    * Ordena los items de la wishlist por prioridad y fecha
    */
   static sortItems(items: WishlistItem[]): WishlistItem[] {
-    const priorityOrder = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+    const priorityOrder: Record<WishlistPriority, number> = { HIGH: 0, MEDIUM: 1, LOW: 2 };
 
     return [...items].sort((a, b) => {
       // Primero por prioridad
@@ -203,7 +203,7 @@ export class WishlistDomainService {
    * Filtra items por disponibilidad
    */
   static filterByAvailability(
-    items: WishlistItem[], 
+    items: WishlistItem[],
     showOnlyAvailable: boolean
   ): WishlistItem[] {
     if (!showOnlyAvailable) return items;
@@ -217,3 +217,4 @@ export class WishlistDomainService {
     return items.filter(item => item.hasPriceDropped);
   }
 }
+

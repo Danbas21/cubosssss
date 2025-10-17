@@ -186,8 +186,8 @@ import { ToastService } from '../../../../../core/services/toast.service';
     </div>
   `,
   styles: [`
-    @import 'src/styles/tokens';
-    @import 'src/styles/mixins';
+      @use 'styles/tokens' as *;
+      @use 'styles/mixins' as *;
     
     // ========================================================================
     // PAGE LAYOUT
@@ -486,59 +486,59 @@ export class LoginComponent {
   // ========================================================================
   // DEPENDENCIES
   // ========================================================================
-  
+
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  
+
   // ========================================================================
   // SIGNALS
   // ========================================================================
-  
+
   /** Estado de carga */
   readonly isLoading = signal(false);
-  
+
   /** Mensaje de error */
   readonly errorMessage = signal('');
-  
+
   // ========================================================================
   // FORM
   // ========================================================================
-  
+
   /** Formulario de login */
   readonly loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     rememberMe: [false]
   });
-  
+
   // ========================================================================
   // MÉTODOS
   // ========================================================================
-  
+
   /**
    * Manejar submit del formulario
    */
   async onSubmit(): Promise<void> {
     if (this.loginForm.invalid) return;
-    
+
     this.isLoading.set(true);
     this.errorMessage.set('');
-    
+
     try {
       const { email, password, rememberMe } = this.loginForm.value;
-      
+
       // TODO: Llamar al AuthFacade para login
       // await this.authFacade.login(email, password, rememberMe);
-      
+
       // Simulación
       await new Promise(resolve => setTimeout(resolve, 1500));
-      
+
       console.log('Login exitoso:', { email, rememberMe });
-      
+
       this.toast.welcome('Usuario');
       this.router.navigate(['/']);
-      
+
     } catch (error: any) {
       console.error('Error en login:', error);
       this.errorMessage.set(
@@ -549,24 +549,24 @@ export class LoginComponent {
       this.isLoading.set(false);
     }
   }
-  
+
   /**
    * Login con Google
    */
   async loginWithGoogle(): Promise<void> {
     this.isLoading.set(true);
     this.errorMessage.set('');
-    
+
     try {
       // TODO: Implementar login con Google
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       console.log('Login con Google');
       this.toast.success('Iniciando sesión con Google...');
-      
+
       // Redirigir después del login
       // this.router.navigate(['/']);
-      
+
     } catch (error: any) {
       console.error('Error en login con Google:', error);
       this.errorMessage.set('Error al iniciar sesión con Google');
@@ -575,24 +575,24 @@ export class LoginComponent {
       this.isLoading.set(false);
     }
   }
-  
+
   /**
    * Login con Facebook
    */
   async loginWithFacebook(): Promise<void> {
     this.isLoading.set(true);
     this.errorMessage.set('');
-    
+
     try {
       // TODO: Implementar login con Facebook
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       console.log('Login con Facebook');
       this.toast.success('Iniciando sesión con Facebook...');
-      
+
       // Redirigir después del login
       // this.router.navigate(['/']);
-      
+
     } catch (error: any) {
       console.error('Error en login con Facebook:', error);
       this.errorMessage.set('Error al iniciar sesión con Facebook');
@@ -601,30 +601,30 @@ export class LoginComponent {
       this.isLoading.set(false);
     }
   }
-  
+
   /**
    * Obtener mensaje de error de un campo
    */
   getFieldError(fieldName: string): string {
     const control = this.loginForm.get(fieldName);
-    
+
     if (!control || !control.errors || !control.touched) {
       return '';
     }
-    
+
     if (control.errors['required']) {
       return 'Este campo es requerido';
     }
-    
+
     if (control.errors['email']) {
       return 'Email inválido';
     }
-    
+
     if (control.errors['minlength']) {
       const minLength = control.errors['minlength'].requiredLength;
       return `Mínimo ${minLength} caracteres`;
     }
-    
+
     return 'Campo inválido';
   }
 }

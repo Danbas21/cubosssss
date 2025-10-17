@@ -3,43 +3,45 @@
  * Representa una orden de compra completada
  */
 
+import { OrderSortField, ReturnReason, ReturnStatus } from "./order-extensions.model";
+
 export interface Order {
   readonly id: string;
   readonly orderNumber: string; // Número de orden visible (e.g., "ORD-2025-00123")
   readonly userId: string;
-  
+
   // Items de la orden
   readonly items: readonly OrderItem[];
-  
+
   // Información de envío
   readonly shippingAddress: OrderAddress;
   readonly shippingOption: OrderShippingOption;
-  
+
   // Información de pago
   readonly paymentMethod: OrderPaymentMethod;
   readonly paymentStatus: PaymentStatus;
   readonly paymentIntentId?: string;
   readonly transactionId?: string;
-  
+
   // Totales
   readonly totals: OrderTotals;
-  
+
   // Cupón aplicado
   readonly appliedCoupon?: OrderCoupon;
-  
+
   // Estados
   readonly status: OrderStatus;
   readonly fulfillmentStatus: FulfillmentStatus;
-  
+
   // Tracking
   readonly trackingNumber?: string;
   readonly trackingUrl?: string;
   readonly carrier?: string;
-  
+
   // Facturación
   readonly invoice?: OrderInvoice;
   readonly requiresInvoice: boolean;
-  
+
   // Metadata
   readonly notes?: string;
   readonly customerNotes?: string;
@@ -49,7 +51,7 @@ export interface Order {
   readonly shippedAt?: Date;
   readonly deliveredAt?: Date;
   readonly cancelledAt?: Date;
-  
+
   // Timeline de eventos
   readonly timeline: readonly OrderEvent[];
 }
@@ -68,11 +70,11 @@ export interface OrderItem {
   readonly subtotal: number;
   readonly discount: number;
   readonly total: number;
-  
+
   // Snapshot de variante
   readonly size?: string;
   readonly color?: string;
-  
+
   // Fulfillment
   readonly status: OrderItemStatus;
   readonly returnRequested: boolean;
@@ -221,4 +223,102 @@ export interface OrderSummary {
   readonly itemsCount: number;
   readonly createdAt: Date;
   readonly estimatedDelivery?: Date;
+}
+
+
+export type OrderSortOptions = {
+
+  field: OrderSortField;
+
+  direction: 'asc' | 'desc';
+
+};
+
+export interface OrderReturnItem {
+  id: string;
+  orderItemId: string;
+  quantity: number;
+  reason: string;
+  condition: string;
+}
+
+export enum RefundMethod {
+  ORIGINAL_PAYMENT = 'ORIGINAL_PAYMENT',
+  STORE_CREDIT = 'STORE_CREDIT',
+  BANK_TRANSFER = 'BANK_TRANSFER'
+}
+
+export interface ReturnShipping {
+  trackingNumber?: string;
+  trackingUrl?: string;
+  carrier?: string;
+  labelUrl?: string;
+  cost?: number;
+}
+
+export interface OrderReturn {
+
+  id: string;
+
+  orderId: string;
+
+  userId: string;
+
+  items: OrderReturnItem[];
+
+  reason: ReturnReason;
+
+  notes?: string;
+
+  photos: string[];
+
+  status: ReturnStatus;
+
+  requestedAt: Date;
+
+  approvedAt?: Date;
+
+  rejectedAt?: Date;
+
+  completedAt?: Date;
+
+  refundAmount: number;
+
+  refundMethod: RefundMethod;
+
+  returnShipping?: ReturnShipping;
+
+}
+
+export interface OrderTracking {
+
+  orderId: string;
+
+  trackingNumber: string;
+
+  carrier: 'UPS' | 'FEDEX' | 'DHL' | 'USPS' | 'OTHER';
+
+  status: OrderTracking;
+
+  estimatedDelivery: Date;
+
+  currentLocation: string;
+
+  checkpoints: [];
+
+  lastUpdated: Date;
+
+
+
+
+
+
+}
+
+export interface OrderTrackingCheckpoint {
+  id: string;
+  date: Date;
+  location: string;
+  status: string;
+  description: string;
 }

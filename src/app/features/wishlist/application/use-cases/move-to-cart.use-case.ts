@@ -4,8 +4,8 @@
  */
 
 import { inject } from '@angular/core';
-import { WishlistRepositoryPort } from '../../domain/wishlist.repository.port';
-import { WishlistError, WishlistErrorCode } from '../../domain/wishlist.model';
+import { WishlistRepositoryPort } from '../../domain/ports/wishlist.repository.port';
+import { WishlistError, WishlistErrorCode } from '../../domain/models/wishlist.model';
 
 export interface MoveToCartResult {
   success: boolean;
@@ -18,7 +18,7 @@ export class MoveToCartUseCase {
   private readonly repository = inject(WishlistRepositoryPort);
 
   async execute(
-    userId: string, 
+    userId: string,
     itemId: string,
     quantity: number = 1
   ): Promise<MoveToCartResult> {
@@ -63,7 +63,7 @@ export class MoveToCartUseCase {
     // 3. TODO: Agregar al carrito
     // Esta integración se hará cuando conectemos con el Cart Module
     // Por ahora, retornamos la información necesaria para que el facade lo maneje
-    
+
     // 4. Remover de la wishlist después de agregar al carrito exitosamente
     await this.repository.removeItem(userId, itemId);
 
