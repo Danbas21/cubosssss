@@ -1,0 +1,24 @@
+src/app/features/auth/
+├── domain/
+│   ├── models/
+│   │   ├── user.model.ts
+│   │   └── auth-token.model.ts
+│   ├── ports/
+│   │   └── auth.repository.port.ts
+│   └── services/
+│       └── auth.domain.service.ts
+├── application/
+│   ├── use-cases/
+│   │   ├── login.use-case.ts
+│   │   ├── register.use-case.ts
+│   │   ├── social-login.use-case.ts
+│   │   └── logout.use-case.ts
+│   └── auth.facade.ts
+├── infrastructure/
+│   ├── adapters/
+│   │   └── firebase-auth.adapter.ts
+│   └── repositories/
+│       └── auth.repository.impl.ts
+└── presentation/
+    └── (se hará en Fase 4)
+```

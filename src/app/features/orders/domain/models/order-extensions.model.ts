@@ -111,8 +111,7 @@ export interface OrderFilters {
 
 export interface OrderTracking {
 
-  id: string;
-  userId: string;
+
   PENDING: false,
   orderId: string;
 

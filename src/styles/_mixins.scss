@@ -119,11 +119,19 @@
   line-height: 1.5;
 }
 
+@mixin body-sm {
+  @include font-inter($font-weight-regular);
+  font-size: font-size('sm');
+  line-height: 1.5;
+}
+
+
 @mixin body-small {
   @include font-inter($font-weight-regular);
   font-size: font-size('sm');
   line-height: 1.5;
 }
+
 
 @mixin body-xs {
   @include font-inter($font-weight-regular);

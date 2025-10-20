@@ -239,6 +239,7 @@ interface NavItem {
       z-index: z('sticky');
       box-shadow: shadow('sm');
       background-color: $neutral-0;
+      background-color: $primary-100;
       
       :host-context(.dark-theme) & {
         background-color: $neutral-900;

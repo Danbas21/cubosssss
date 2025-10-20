@@ -125,6 +125,8 @@ export class OrderDomainService {
       return 0;
     }
 
+
+
     // Reembolso completo para cancelaciones
     return order.totals.total;
   }

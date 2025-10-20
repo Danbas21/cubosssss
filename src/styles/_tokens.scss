@@ -1,5 +1,4 @@
-// tokens.scss - Variables de diseño del proyecto
-// VERSIÓN CORREGIDA - Sin error de sintaxis en línea 184
+// tokens.scss
 
 // ===================================
 // COLORES PRINCIPALES
@@ -223,6 +222,7 @@ $neutral-800:#262626 !default; $neutral-900:#171717 !default; $neutral-1000:#0a0
 /* ====== Primary: agrega 300 y 1000 (los usas en UI) ====== */
 $primary-300:#64a3f0 !default; // elige el tono que prefieras
 $primary-500:#1a73e8 !default;
+$primary-100: #cfeadd !default;
 $primary-600:#1558b8 !default;
 $primary-700:#124a98 !default;
 $primary-800:#0f3d7b !default;
@@ -296,6 +296,7 @@ $secondary-1000: $neutral-1000 !default;
 /* Tonos claros/oscursos para estados (usados en badges, forgot-password, etc.) */
 $success-light:   mix($success, #fff, 70%) !default;
 $success-lighter: mix($success, #fff, 90%) !default;
+$success-dark:   darken($success, 12%) !default; 
 
 $info-dark:       darken($info, 12%) !default;
 $info-light:      mix($info, #fff, 70%) !default;
@@ -308,3 +309,16 @@ $warning-lighter: mix($warning, #fff, 92%) !default;
 /* Por consistencia con tus helpers de sombra/radio si alguien los llama por string */
 @function shadow($k) { @return map.get($shadows, $k); }
 @function radius($k) { @return map.get($border-radius, $k); }
+
+$z-index: (
+  auto: auto,
+  base: 0,
+  dropdown: 1000,
+  sticky: 1020,
+  fixed: 1030,
+  modal-backdrop: 1040,
+  offcanvas: 1050,
+  tooltip: 1080,
+  modal: 1100
+);
+

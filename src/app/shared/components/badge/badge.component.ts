@@ -22,7 +22,7 @@ export type BadgeSize = 'sm' | 'md' | 'lg';
 /**
  * Componente Badge reutilizable
  * 
- * @example
+ *
  * ```html
  * <app-badge variant="success" size="sm">
  *   Activo
@@ -88,7 +88,7 @@ export type BadgeSize = 'sm' | 'md' | 'lg';
       border-radius: radius('full');
       white-space: nowrap;
       transition: all $transition-speed-fast $transition-timing;
-      
+      background-color: $primary-100;
       &-content {
         line-height: 1;
       }

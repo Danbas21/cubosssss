@@ -81,6 +81,8 @@ export interface OrderDoc {
 }
 
 export interface OrderTrackingDoc {
+
+
   orderId: string;
   trackingNumber: string;
   carrier: string;
@@ -89,9 +91,13 @@ export interface OrderTrackingDoc {
   currentLocation?: string;
   checkpoints: any[];
   lastUpdated: Timestamp;
+
 }
 
+
+
 export interface OrderCancellationDoc {
+  id: string;
   orderId: string;
   requestedAt: Timestamp;
   requestedBy: string;
@@ -101,6 +107,7 @@ export interface OrderCancellationDoc {
   processedAt?: Timestamp;
   refundAmount?: number;
   refundedAt?: Timestamp;
+
 }
 
 export interface OrderReturnDoc {

@@ -191,10 +191,9 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
       currentStatus: dto.status,
       estimatedDelivery: Timestamp.now(), // TODO: Calcular fecha estimada
       currentLocation: dto.location,
-      checkpoints: [] // TODO: Agregar checkpoint
-      ,
-      id: '',
-      userId: ''
+      checkpoints: [],
+
+      // TODO: Obtener userId correcto
     };
 
     await this.adapter.upsertTracking(tracking);
@@ -364,8 +363,7 @@ export class OrderRepositoryImpl extends OrderRepositoryPort {
 
   private mapToTracking(doc: OrderTrackingDoc): OrderTracking {
     return {
-      id: doc.id || '',              // ← AGREGAR
-      userId: doc.userId || '',      // ← AGREGAR
+
       PENDING: false,
       orderId: doc.orderId,
       trackingNumber: doc.trackingNumber,

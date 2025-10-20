@@ -36,7 +36,7 @@ export class CreateAddressUseCase {
     const validation = CheckoutDomainService.validateAddress(dto);
 
     if (!validation.isValid) {
-      const errorMessages = validation.errors.map(e => e.message).join(', ');
+      const errorMessages = validation.errors.map((e: { message: any; }) => e.message).join(',');
       throw new CheckoutError(
         `Dirección inválida: ${errorMessages}`,
         CheckoutErrorCode.INVALID_ADDRESS
@@ -69,7 +69,7 @@ export class UpdateAddressUseCase {
       const validation = CheckoutDomainService.validateAddress(dto);
 
       if (!validation.isValid) {
-        const errorMessages = validation.errors.map(e => e.message).join(', ');
+        const errorMessages = validation.errors.map((e: { message: any; }) => e.message).join(', ');
         throw new CheckoutError(
           `Datos inválidos: ${errorMessages}`,
           CheckoutErrorCode.INVALID_ADDRESS

@@ -23,7 +23,7 @@
     }
   ],
   "hosting": {
-    "public": "public",
+    "public": "dist/AppTepizon/browser",
     "ignore": [
       "firebase.json",
       "**/.*",

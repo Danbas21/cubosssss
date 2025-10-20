@@ -316,6 +316,8 @@ export class UpdateReturnStatusUseCase {
     }
   }
 
+
+
   private getReturnStatusMessage(status: ReturnStatus, notes?: string): string {
     const messages: Record<ReturnStatus, string> = {
       [ReturnStatus.REQUESTED]: 'Devolución solicitada',
@@ -364,21 +366,20 @@ export class CalculateReturnRefundUseCase {
 
     return OrderDomainService.calculateReturnRefund(
       order,
-      returnRequest.items.map((item: { productId: string; quantity: number; condition: any }) => ({
+      returnRequest.items.map((item) => ({
         orderItemId: item.productId,
         quantity: item.quantity,
-        condition: {
-          condition: item.condition // Wrapping it properly
-        } as ProductCondition
-
-
-      }));  );
+        condition: item.condition as ProductCondition,
+      })),
+      returnRequest.reason
+    );
   }
 }
 
 /**
  * Obtiene política de devoluciones
  */
+
 export class GetReturnPolicyUseCase {
   execute(): string {
     return OrderDomainService.getReturnPolicy();

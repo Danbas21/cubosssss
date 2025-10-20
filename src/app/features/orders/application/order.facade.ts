@@ -54,6 +54,7 @@ import {
 
 // Use Cases - Cancellation & Returns
 import {
+  GetReturnPolicyUseCase,
   CanCancelOrderUseCase,
   RequestCancellationUseCase,
   GetCancellationUseCase,
@@ -64,7 +65,6 @@ import {
   GetUserReturnsUseCase,
   UpdateReturnStatusUseCase,
   CalculateReturnRefundUseCase,
-  GetReturnPolicyUseCase
 } from './use-cases/order-cancellation-return.use-cases';
 
 type NewType = Date;

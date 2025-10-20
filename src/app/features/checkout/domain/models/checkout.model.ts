@@ -8,31 +8,32 @@ import { PaymentMethod } from './payment-method.model';
 import { ShippingCalculation, ShippingOption } from './shipping.model';
 
 export interface CheckoutSession {
+  readonly shippingAddress: any;
   readonly id: string;
   readonly userId: string;
   readonly cartId: string;
-  
+
   // Estado del checkout
   readonly currentStep: CheckoutStep;
   readonly completedSteps: readonly CheckoutStep[];
   readonly canProceed: boolean;
-  
+
   // Información seleccionada
   readonly selectedAddress?: Address;
   readonly selectedShippingOption?: ShippingOption;
   readonly selectedPaymentMethod?: PaymentMethod;
-  
+
   // Cálculos
   readonly shippingCalculation?: ShippingCalculation;
   readonly orderSummary: CheckoutOrderSummary;
-  
+
   // Validaciones
   readonly validations: CheckoutValidations;
-  
+
   // Facturación
   readonly requiresInvoice: boolean;
   readonly invoiceData?: InvoiceData;
-  
+
   // Metadata
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -56,7 +57,7 @@ export interface CheckoutOrderSummary {
   readonly taxRate: number;
   readonly tax: number;
   readonly total: number;
-  
+
   // Información adicional
   readonly currency: string;
   readonly hasDiscounts: boolean;
@@ -162,7 +163,7 @@ export interface UpdateCheckoutDto {
 // Errores específicos del dominio
 export class CheckoutError extends Error {
   constructor(
-    message: string, 
+    message: string,
     public readonly code: CheckoutErrorCode,
     public readonly step?: CheckoutStep
   ) {

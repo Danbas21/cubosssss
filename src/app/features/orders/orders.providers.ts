@@ -33,6 +33,7 @@ import {
 
 // Use Cases - Cancellation & Returns
 import {
+  GetReturnPolicyUseCase,
   CanCancelOrderUseCase,
   RequestCancellationUseCase,
   GetCancellationUseCase,
@@ -42,8 +43,7 @@ import {
   GetReturnUseCase,
   GetUserReturnsUseCase,
   UpdateReturnStatusUseCase,
-  CalculateReturnRefundUseCase,
-  GetReturnPolicyUseCase
+  CalculateReturnRefundUseCase
 } from './application/use-cases/order-cancellation-return.use-cases';
 
 /**

@@ -1,9 +1,7 @@
 // ============================================================================
 // ANGULAR MATERIAL CUSTOM THEME - TEPIZON PLATFORM
 // ============================================================================
-// Theme personalizado con los colores de marca y tipografía Inter
-// Compatible con Angular 20 y Material 3
-// ============================================================================
+
 @use 'styles/tokens' as *;
 @use '@angular/material' as mat;
 @use 'sass:map';

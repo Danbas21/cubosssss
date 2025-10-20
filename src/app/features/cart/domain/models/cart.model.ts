@@ -31,34 +31,42 @@ export interface CartTotals {
   tax: number; // Impuesto calculado
   shippingCost: number; // Costo de envío
   total: number; // Total final
+
+  itemsText?: string;
+  hasCoupon?: boolean;
+  hasDiscount?: boolean;
+  freeShipping?: boolean;
 }
 
 export interface Cart {
+
   id: string; // ID del carrito
   userId: string | null; // null si es guest
-  
+
   // Items
   items: CartItem[];
-  
+
   // Cupón aplicado
   appliedCoupon: Coupon | null;
-  
+
   // Totales calculados
   totals: CartTotals;
-  
+
   // Status
   status: CartStatus;
   isEmpty: boolean;
-  
+
   // Metadata
   createdAt: Date;
   updatedAt: Date;
   lastActivityAt: Date;
   expiresAt: Date; // Fecha de expiración (30 días)
-  
+
   // Tracking
   source?: string; // Origen del carrito (web, mobile, etc.)
   sessionId?: string; // ID de sesión
+
+
 }
 
 /**
@@ -67,7 +75,7 @@ export interface Cart {
 export function createCart(partial: Partial<Cart> = {}): Cart {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 días
-  
+
   const items = partial.items || [];
   const totals = calculateCartTotals(
     items,
@@ -75,7 +83,7 @@ export function createCart(partial: Partial<Cart> = {}): Cart {
     partial.totals?.taxRate || 0.16,
     partial.totals?.shippingCost || 0
   );
-  
+
   return {
     id: partial.id || generateCartId(),
     userId: partial.userId || null,
@@ -90,6 +98,9 @@ export function createCart(partial: Partial<Cart> = {}): Cart {
     expiresAt: partial.expiresAt || expiresAt,
     source: partial.source,
     sessionId: partial.sessionId,
+    ...partial,
+
+
   };
 }
 
@@ -111,38 +122,38 @@ export function calculateCartTotals(
 ): CartTotals {
   // Recalcular cada item
   const recalculatedItems = items.map(item => recalculateCartItem(item));
-  
+
   // Contadores
   const itemsCount = recalculatedItems.length;
   const itemsQuantity = recalculatedItems.reduce((sum, item) => sum + item.quantity, 0);
-  
+
   // Subtotal (suma de subtotals de items)
   const subtotal = recalculatedItems.reduce((sum, item) => sum + item.subtotal, 0);
-  
+
   // Descuentos de items
   const itemsDiscount = recalculatedItems.reduce((sum, item) => sum + item.discount, 0);
-  
+
   // Descuento del cupón
   const subtotalAfterItemsDiscount = subtotal - itemsDiscount;
   const couponDiscount = coupon
     ? calculateCouponDiscount(coupon, subtotalAfterItemsDiscount)
     : 0;
-  
+
   // Descuento total
   const totalDiscount = itemsDiscount + couponDiscount;
-  
+
   // Base para impuestos (subtotal - descuentos)
   const taxableAmount = subtotal - totalDiscount;
-  
+
   // Impuesto
   const tax = taxableAmount * taxRate;
-  
+
   // Envío (gratis si hay cupón de free shipping)
   const finalShippingCost = coupon && isFreeShippingCoupon(coupon) ? 0 : shippingCost;
-  
+
   // Total final
   const total = taxableAmount + tax + finalShippingCost;
-  
+
   return {
     itemsCount,
     itemsQuantity,
@@ -167,7 +178,7 @@ export function recalculateCart(cart: Cart): Cart {
     cart.totals.taxRate,
     cart.totals.shippingCost
   );
-  
+
   return {
     ...cart,
     totals,
@@ -183,9 +194,9 @@ export function addItemToCart(cart: Cart, item: CartItem): Cart {
   const existingItemIndex = cart.items.findIndex(
     i => i.productId === item.productId && i.variantId === item.variantId
   );
-  
+
   let newItems: CartItem[];
-  
+
   if (existingItemIndex >= 0) {
     // Ya existe, incrementar cantidad
     const existingItem = cart.items[existingItemIndex];
@@ -193,7 +204,7 @@ export function addItemToCart(cart: Cart, item: CartItem): Cart {
       existingItem.quantity + item.quantity,
       existingItem.maxQuantity
     );
-    
+
     newItems = [...cart.items];
     newItems[existingItemIndex] = {
       ...existingItem,
@@ -204,7 +215,7 @@ export function addItemToCart(cart: Cart, item: CartItem): Cart {
     // Nuevo item
     newItems = [...cart.items, item];
   }
-  
+
   return recalculateCart({
     ...cart,
     items: newItems,
@@ -217,7 +228,7 @@ export function addItemToCart(cart: Cart, item: CartItem): Cart {
  */
 export function removeItemFromCart(cart: Cart, itemId: string): Cart {
   const newItems = cart.items.filter(item => item.id !== itemId);
-  
+
   return recalculateCart({
     ...cart,
     items: newItems,
@@ -234,30 +245,30 @@ export function updateItemQuantity(
   quantity: number
 ): Cart {
   const itemIndex = cart.items.findIndex(item => item.id === itemId);
-  
+
   if (itemIndex < 0) {
     return cart; // Item no encontrado
   }
-  
+
   const item = cart.items[itemIndex];
-  
+
   // Validar cantidad
   if (quantity < 1) {
     // Si la cantidad es 0 o negativa, remover el item
     return removeItemFromCart(cart, itemId);
   }
-  
+
   if (quantity > item.maxQuantity) {
     quantity = item.maxQuantity;
   }
-  
+
   const newItems = [...cart.items];
   newItems[itemIndex] = {
     ...item,
     quantity,
     updatedAt: new Date(),
   };
-  
+
   return recalculateCart({
     ...cart,
     items: newItems,
@@ -309,7 +320,7 @@ export function updateShippingCost(cart: Cart, shippingCost: number): Cart {
     cart.totals.taxRate,
     shippingCost
   );
-  
+
   return {
     ...cart,
     totals,
@@ -327,7 +338,7 @@ export function updateTaxRate(cart: Cart, taxRate: number): Cart {
     taxRate,
     cart.totals.shippingCost
   );
-  
+
   return {
     ...cart,
     totals,
@@ -342,7 +353,7 @@ export function isCartAbandoned(cart: Cart): boolean {
   const now = new Date();
   const hoursSinceLastActivity =
     (now.getTime() - cart.lastActivityAt.getTime()) / (1000 * 60 * 60);
-  
+
   return hoursSinceLastActivity > 24 && !cart.isEmpty;
 }
 
@@ -380,7 +391,7 @@ export function getAvailableItems(cart: Cart): CartItem[] {
  */
 export function mergeCarts(localCart: Cart, remoteCart: Cart): Cart {
   const mergedItems = [...remoteCart.items];
-  
+
   // Agregar items del carrito local que no estén en el remoto
   localCart.items.forEach(localItem => {
     const existsInRemote = remoteCart.items.some(
@@ -388,15 +399,15 @@ export function mergeCarts(localCart: Cart, remoteCart: Cart): Cart {
         remoteItem.productId === localItem.productId &&
         remoteItem.variantId === localItem.variantId
     );
-    
+
     if (!existsInRemote) {
       mergedItems.push(localItem);
     }
   });
-  
+
   // Usar el cupón del carrito remoto si existe, sino el del local
   const appliedCoupon = remoteCart.appliedCoupon || localCart.appliedCoupon;
-  
+
   return recalculateCart({
     ...remoteCart,
     items: mergedItems,
@@ -479,3 +490,5 @@ export function amountUntilFreeShipping(
   }
   return freeShippingThreshold - cart.totals.subtotal;
 }
+export { };
+
